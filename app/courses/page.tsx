@@ -3,17 +3,28 @@ import Link from "next/link";
 import Image from "next/image";
 import { CourseFilters } from "@/components/CourseFilters";
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import CourseCatalogSkeleton from "./CourseCatalogSkeleton";
 
 export const metadata: Metadata = {
   title: "Courses",
-  description: "Browse our catalog of professional courses for CBSE IT and Computer Science.",
+  description: "Browse free CBSE Information Technology and Artificial Intelligence courses by class and subject.",
+  alternates: { canonical: "/courses" },
 };
 
-export default async function CoursesList({
-  searchParams,
-}: {
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>
-}) {
+type CatalogProps = {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+};
+
+export default function CoursesList(props: CatalogProps) {
+  return (
+    <Suspense fallback={<CourseCatalogSkeleton />}>
+      <CourseCatalog {...props} />
+    </Suspense>
+  );
+}
+
+async function CourseCatalog({ searchParams }: CatalogProps) {
   const supabase = await createClient();
   const params = await searchParams;
 
@@ -54,7 +65,7 @@ export default async function CoursesList({
     <div className="flex-1 w-full max-w-6xl mx-auto p-4 md:p-8 pt-10 md:pt-20">
       <div className="mb-10">
         <h1 className="text-3xl font-bold tracking-tight text-foreground">All Courses</h1>
-        <p className="text-muted mt-2 text-lg">Browse our catalog of professional courses.</p>
+        <p className="text-muted mt-2 text-lg">Find free CBSE Information Technology and Artificial Intelligence courses by class and subject.</p>
       </div>
 
       <CourseFilters subjects={subjects} />

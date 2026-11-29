@@ -1,5 +1,13 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+import { Suspense } from "react";
+import NextTopLoader from "nextjs-toploader";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import { LoginToastHandler } from "@/components/LoginToastHandler";
+import OptionalAnalytics from "@/components/OptionalAnalytics";
+import { adsenseClient } from "@/lib/adsense";
+import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
 const inter = Inter({
@@ -8,6 +16,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: {
     template: "%s | Breaking Books",
     default: "Breaking Books",
@@ -17,14 +26,16 @@ export const metadata: Metadata = {
     icon: "/Logo.png",
     apple: "/Logo.png",
   },
+  other: { "google-adsense-account": adsenseClient },
 };
 
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
-import NextTopLoader from "nextjs-toploader";
-import { Suspense } from "react";
-import { LoginToastHandler } from "@/components/LoginToastHandler";
-import { Analytics } from "@vercel/analytics/next";
+const organization = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: "Breaking Books",
+  url: siteUrl,
+  logo: `${siteUrl}/Logo.png`,
+};
 
 export default function RootLayout({
   children,
@@ -36,21 +47,13 @@ export default function RootLayout({
       lang="en"
       className={`${inter.variable} h-full antialiased`}
     >
-      <head>
+      <body className="min-h-full flex flex-col font-sans">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "Organization",
-              "name": "Breaking Books",
-              "url": "https://breakingbooks.in",
-              "logo": "https://breakingbooks.in/Logo.png"
-            })
+            __html: JSON.stringify(organization).replace(/</g, "\\u003c"),
           }}
         />
-      </head>
-      <body className="min-h-full flex flex-col font-sans">
         <NextTopLoader color="var(--accent)" height={2} showSpinner={false} />
         <Suspense fallback={null}>
           <LoginToastHandler />
@@ -60,7 +63,7 @@ export default function RootLayout({
           {children}
         </main>
         <Footer />
-        <Analytics />
+        {process.env.NEXT_PUBLIC_WEB_ANALYTICS_ENABLED === "true" && <OptionalAnalytics />}
       </body>
     </html>
   );

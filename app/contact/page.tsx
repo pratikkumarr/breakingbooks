@@ -1,6 +1,14 @@
 import { createClient } from "@/utils/supabase/server";
+import type { Metadata } from "next";
 import Link from "next/link";
+import { supportEmail } from "@/lib/site";
 import ContactForm from "./ContactForm";
+
+export const metadata: Metadata = {
+  title: "Contact Us",
+  description: "Contact Breaking Books for support, corrections, privacy requests or account deletion.",
+  alternates: { canonical: "/contact" },
+};
 
 export default async function ContactPage() {
   const supabase = await createClient();
@@ -25,11 +33,16 @@ export default async function ContactPage() {
       <div className="mb-10 text-center">
         <h1 className="text-3xl font-bold tracking-tight text-foreground">Contact Us</h1>
         <p className="text-muted mt-2 text-lg">
-          Have a question or feedback? We'd love to hear from you.
+          Send questions, corrections, privacy requests or account deletion requests to{" "}
+          <a href={"mailto:" + supportEmail} className="break-all text-accent underline">{supportEmail}</a>.
         </p>
       </div>
 
-      <ContactForm initialName={initialName} isLoggedIn={!!user} />
+      {user ? <ContactForm initialName={initialName} /> : (
+        <p className="text-center text-muted">
+          You can email us directly or <Link href="/login" className="text-accent underline">sign in</Link> to use the contact form.
+        </p>
+      )}
     </div>
   );
 }

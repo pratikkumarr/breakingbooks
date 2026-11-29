@@ -3,6 +3,7 @@ import { LogOut } from "lucide-react";
 import { createClient } from "@/utils/supabase/server";
 import { redirect } from "next/navigation";
 import { AdminNav } from "./admin-nav";
+import { logout } from "@/app/auth/actions";
 
 export default async function AdminLayout({
   children,
@@ -39,7 +40,7 @@ export default async function AdminLayout({
         <AdminNav />
 
         <div className="pt-4 border-t border-[var(--border)] mt-4 md:mt-auto">
-          <form action="/auth/signout" method="POST">
+          <form action={logout}>
             <button
               type="submit"
               className="flex items-center justify-center md:justify-start gap-3 px-4 py-2 w-full rounded-md bg-red-600 text-white hover:bg-red-700 transition-all duration-200 min-h-[44px] cursor-pointer"
@@ -52,9 +53,9 @@ export default async function AdminLayout({
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 p-8 overflow-y-auto">
+      <div className="flex-1 p-8 overflow-y-auto">
         {children}
-      </main>
+      </div>
     </div>
   );
 }

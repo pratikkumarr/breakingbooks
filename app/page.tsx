@@ -4,12 +4,21 @@ import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import type { Metadata } from "next";
 import { TypewriterText } from "@/components/TypewriterText";
 import { VerifyToast } from "@/components/VerifyToast";
+import { youtubeChannel } from "@/lib/site";
 
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: "Home | Breaking Books",
+  title: "CBSE IT and AI Study Resources",
   description: "Master CBSE IT (Code 402) and Computer Science for Classes 9-12 with our free, high-quality lessons.",
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    url: "/",
+    title: "Breaking Books",
+    description: "Free CBSE Information Technology and Artificial Intelligence resources for Classes 9–12.",
+    images: ["/Logo.png"],
+  },
 };
 
 export default async function Home() {
@@ -43,9 +52,10 @@ export default async function Home() {
       <div className="absolute top-0 inset-x-0 h-[700px] md:h-[800px] z-[-1] overflow-hidden pointer-events-none select-none">
         <Image 
           src="/homepage-banner.png" 
-          alt="Breaking Books Ambient Texture" 
+          alt=""
           fill
           priority
+          sizes="100vw"
           quality={50}
           className="object-cover object-top opacity-15"
         />
@@ -151,7 +161,8 @@ export default async function Home() {
           <p className="text-lg md:text-xl text-muted leading-relaxed">
             Breaking Books is a completely free learning platform for CBSE students in Classes 9-12, covering Information Technology (Code 402/802) and Artificial Intelligence (Code 417/843). Whether you&apos;re starting IT fundamentals in Class 9 or working through the complete IT/AI curriculum in Class 12, every course is free — no paywalls, no barriers.
             <span className="block mt-4">
-              <a href="https://www.youtube.com/@breakinngbooks" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline font-medium">Subscribe to our YouTube channel</a> for video lessons and updates.
+              <Link href="/about" className="text-accent hover:underline font-medium">Learn about Breaking Books</Link>{" or "}
+              <a href={youtubeChannel} target="_blank" rel="noopener noreferrer" className="text-accent hover:underline font-medium">visit our YouTube channel</a> for video lessons and updates.
             </span>
           </p>
         </div>

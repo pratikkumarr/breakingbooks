@@ -1,22 +1,20 @@
 import { MetadataRoute } from 'next'
+import { siteUrl } from '@/lib/site'
 
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
-      userAgent: '*',
-      allow: ['/', '/courses', '/courses/*'],
+      userAgent: ['*', 'Mediapartners-Google', 'Google-Display-Ads-Bot'],
       disallow: [
         '/admin',
-        '/admin/*',
         '/dashboard',
-        '/dashboard/*',
+        '/api/',
         '/login',
         '/signup',
         '/forgot-password',
         '/auth',
-        '/auth/*'
       ],
     },
-    sitemap: 'https://breakingbooks.in/sitemap.xml',
+    sitemap: `${siteUrl}/sitemap.xml`,
   }
 }

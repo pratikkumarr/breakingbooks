@@ -1,11 +1,15 @@
 import { createClient } from "@/utils/supabase/server";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
+import type { Metadata } from "next";
+import { cache } from "react";
 import { toggleLessonProgress } from "@/app/courses/actions";
-import { FileText, ArrowLeft, CheckCircle2, Circle, Play } from "lucide-react";
+import { FileText, ArrowLeft, Circle, Play } from "lucide-react";
 import { MarkCompleteButton } from "@/components/MarkCompleteButton";
+import { isLessonStorageUrl, parseHttpsUrl } from "@/lib/lesson-resources";
 
-type Resource = { url: string; label: string };
+type Resource = { url: URL; label: string };
 
 /**
  * Parse the pdf_url column into a Resource array.
@@ -15,57 +19,78 @@ type Resource = { url: string; label: string };
  *   - Empty / null        : no resources
  */
 function parseResources(raw: string | null | undefined): Resource[] {
-  if (!raw) return [];
-  const trimmed = raw.trim();
+  const trimmed = raw?.trim();
   if (!trimmed) return [];
+  let resources: unknown = [{ url: trimmed, label: "" }];
   if (trimmed.startsWith("[")) {
     try {
-      const parsed = JSON.parse(trimmed);
-      if (Array.isArray(parsed)) return parsed as Resource[];
+      resources = JSON.parse(trimmed);
     } catch {
-      // fall through to legacy handling
+      return [];
     }
   }
-  return [{ url: trimmed, label: "" }];
+  if (!Array.isArray(resources)) return [];
+  return resources.flatMap((resource) => {
+    if (typeof resource?.url !== "string") return [];
+    const url = parseHttpsUrl(resource.url);
+    const label = typeof resource.label === "string" ? resource.label.trim() : "";
+    return url ? [{ url, label }] : [];
+  });
 }
 
-function extractYouTubeId(url: string) {
-  const match = url.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([^&?]+)/);
-  return match ? match[1] : null;
+function getYouTubeVideo(raw: string | null) {
+  if (!raw) return null;
+  const url = parseHttpsUrl(raw);
+  if (!url) return null;
+  const [, format, pathId] = url.pathname.split("/");
+  const host = url.hostname.replace(/^(www|m)\./, "");
+  let id: string | null = null;
+  if (host === "youtu.be") {
+    id = format;
+  } else if (host === "youtube.com" || host === "youtube-nocookie.com") {
+    if (format === "watch") id = url.searchParams.get("v");
+    if (["embed", "v", "shorts", "live"].includes(format)) id = pathId;
+  }
+  return id && /^[\w-]{11}$/.test(id) ? { id, url: url.href } : null;
 }
 
-export default async function LessonViewer(props: {
-  params: Promise<{ slug: string; lessonId: string }>;
-}) {
-  const params = await props.params;
-  const { slug, lessonId } = params;
-
+const getPublicLesson = cache(async (slug: string, lessonId: string) => {
   const supabase = await createClient();
-
-  // Fetch course to ensure it's published and to allow returning to it
-  const { data: course, error: courseError } = await supabase
+  const { data: course } = await supabase
     .from("courses")
-    .select("id, title")
+    .select("id")
     .eq("slug", slug)
     .eq("published", true)
-    .single();
+    .maybeSingle();
+  if (!course) return null;
 
-  if (courseError || !course) {
-    notFound();
-  }
-
-  // Fetch lesson
-  const { data: lesson, error: lessonError } = await supabase
+  const { data: lesson } = await supabase
     .from("lessons")
     .select("id, title, youtube_url, pdf_url")
     .eq("id", lessonId)
     .eq("course_id", course.id)
-    .single();
+    .maybeSingle();
+  return lesson;
+});
 
-  if (lessonError || !lesson) {
-    notFound();
-  }
+type LessonProps = { params: Promise<{ slug: string; lessonId: string }> };
 
+export async function generateMetadata({ params }: LessonProps): Promise<Metadata> {
+  const { slug, lessonId } = await params;
+  const lesson = await getPublicLesson(slug, lessonId);
+  return {
+    title: lesson?.title ?? "Lesson Not Found",
+    alternates: lesson ? { canonical: `/courses/${encodeURIComponent(slug)}/lessons/${encodeURIComponent(lessonId)}` } : undefined,
+    robots: { index: false, follow: true },
+  };
+}
+
+export default async function LessonViewer({ params }: LessonProps) {
+  const { slug, lessonId } = await params;
+  const lesson = await getPublicLesson(slug, lessonId);
+  if (!lesson) notFound();
+
+  const supabase = await createClient();
   // Check auth and progress
   const { data: { user } } = await supabase.auth.getUser();
   let isCompleted = false;
@@ -89,7 +114,8 @@ export default async function LessonViewer(props: {
     await toggleLessonProgress(lessonId, !currentCompleted, `/courses/${slug}/lessons/${lessonId}`);
   };
 
-  const youtubeId = lesson.youtube_url ? extractYouTubeId(lesson.youtube_url) : null;
+  const video = getYouTubeVideo(lesson.youtube_url);
+  const resources = parseResources(lesson.pdf_url);
 
   return (
     <div className="flex-1 w-full max-w-5xl mx-auto p-4 md:p-8 pt-8">
@@ -106,17 +132,20 @@ export default async function LessonViewer(props: {
       <div className="flex flex-col md:flex-row gap-8">
         <div className="flex-1 flex flex-col gap-6">
           <div className="aspect-video w-full rounded-xl overflow-hidden bg-background border border-border shadow-md relative group">
-            {youtubeId ? (
+            {video ? (
               <a 
-                href={lesson.youtube_url} 
+                href={video.url}
                 target="_blank" 
                 rel="noopener noreferrer"
+                aria-label={`Watch ${lesson.title} on YouTube (opens in a new tab)`}
                 className="block w-full h-full relative"
               >
-                <img 
-                  src={`https://img.youtube.com/vi/${youtubeId}/maxresdefault.jpg`} 
-                  alt={lesson.title}
-                  className="w-full h-full object-cover"
+                <Image
+                  src={`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`}
+                  alt=""
+                  fill
+                  sizes="(max-width: 767px) 100vw, 65vw"
+                  className="object-cover"
                 />
                 <div className="absolute inset-0 bg-black/40 flex items-center justify-center group-hover:bg-black/20 transition-colors duration-200">
                   <div className="w-16 h-16 bg-accent rounded-full flex items-center justify-center text-background shadow-lg group-hover:scale-110 transition-transform duration-200">
@@ -152,10 +181,7 @@ export default async function LessonViewer(props: {
           </div>
         </div>
 
-        {(() => {
-          const resources = parseResources(lesson.pdf_url);
-          if (resources.length === 0) return null;
-          return (
+        {resources.length > 0 && (
             <div className="w-full md:w-80 shrink-0">
               <div className="bg-surface border border-border rounded-xl p-6 sticky top-24">
                 <h2 className="text-lg font-semibold text-foreground mb-4">Resources</h2>
@@ -165,13 +191,19 @@ export default async function LessonViewer(props: {
                     alone is ignored by browsers for cross-origin URLs. */}
                 <div className="flex flex-col gap-2">
                   {resources.map((resource, i) => {
-                    const cardTitle = resource.label.trim() || "Lesson PDF";
-                    const downloadFilename = resource.label.trim() || lesson.title;
+                    const cardTitle = resource.label || "Lesson PDF";
+                    const downloadFilename = resource.label || lesson.title;
+                    const canDownload = isLessonStorageUrl(resource.url);
+                    const href = canDownload
+                      ? `/api/pdf-download?url=${encodeURIComponent(resource.url.href)}&filename=${encodeURIComponent(downloadFilename)}`
+                      : resource.url.href;
                     return (
                       <a
                         key={i}
-                        href={`/api/pdf-download?url=${encodeURIComponent(resource.url)}&filename=${encodeURIComponent(downloadFilename)}`}
-                        download
+                        href={href}
+                        download={canDownload || undefined}
+                        target={canDownload ? undefined : "_blank"}
+                        rel={canDownload ? undefined : "noopener noreferrer"}
                         className="flex items-center gap-3 p-3 rounded-md border border-border bg-background hover:border-accent group transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                       >
                         <div className="flex items-center justify-center w-10 h-10 rounded bg-surface border border-border group-hover:border-accent group-hover:text-accent text-muted transition-colors duration-200 shrink-0">
@@ -179,7 +211,7 @@ export default async function LessonViewer(props: {
                         </div>
                         <div className="flex flex-col min-w-0">
                           <span className="text-sm font-medium text-foreground group-hover:text-accent transition-colors duration-200 truncate">{cardTitle}</span>
-                          <span className="text-xs text-muted">Download Resource</span>
+                          <span className="text-xs text-muted">{canDownload ? "Download Resource" : "Open Resource (new tab)"}</span>
                         </div>
                       </a>
                     );
@@ -187,8 +219,7 @@ export default async function LessonViewer(props: {
                 </div>
               </div>
             </div>
-          );
-        })()}
+        )}
 
       </div>
     </div>

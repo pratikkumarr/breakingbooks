@@ -6,29 +6,56 @@ import { enrollInCourse } from "@/app/courses/actions";
 import { EnrollButton } from "./EnrollButton";
 import { CheckCircle2 } from "lucide-react";
 import type { Metadata } from "next";
+import { cache } from "react";
+
+const getPublicCourse = cache(async (slug: string) => {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("courses")
+    .select("id, title, description, thumbnail_url")
+    .eq("slug", slug)
+    .eq("published", true)
+    .maybeSingle();
+  return data;
+});
+
+const getCourseLessons = cache(async (courseId: string) => {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("lessons")
+    .select("id, title, order_index, duration_min")
+    .eq("course_id", courseId)
+    .order("order_index", { ascending: true });
+  return data ?? [];
+});
 
 export async function generateMetadata(props: {
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const params = await props.params;
   const slug = params.slug;
-  const supabase = await createClient();
-
-  const { data: course } = await supabase
-    .from("courses")
-    .select("title, description")
-    .eq("slug", slug)
-    .single();
+  const course = await getPublicCourse(slug);
 
   if (!course) {
     return {
       title: "Course Not Found",
+      robots: { index: false },
     };
   }
 
+  const lessons = await getCourseLessons(course.id);
+  const canonical = `/courses/${encodeURIComponent(slug)}`;
   return {
     title: course.title,
     description: course.description?.slice(0, 160) || "Course details",
+    alternates: { canonical },
+    openGraph: {
+      url: canonical,
+      title: course.title,
+      description: course.description?.slice(0, 160) || "Course details",
+      images: course.thumbnail_url ? [course.thumbnail_url] : ["/Logo.png"],
+    },
+    robots: lessons.length === 0 ? { index: false, follow: true } : undefined,
   };
 }
 
@@ -38,31 +65,20 @@ export default async function CourseDetails(props: {
   const params = await props.params;
   const slug = params.slug;
 
-  const supabase = await createClient();
-
-  const { data: course, error: courseError } = await supabase
-    .from("courses")
-    .select("id, title, description, thumbnail_url")
-    .eq("slug", slug)
-    .eq("published", true)
-    .single();
-
-  if (courseError || !course) {
+  const course = await getPublicCourse(slug);
+  if (!course) {
     notFound();
   }
 
-  const { data: lessons } = await supabase
-    .from("lessons")
-    .select("id, title, order_index, duration_min")
-    .eq("course_id", course.id)
-    .order("order_index", { ascending: true });
+  const supabase = await createClient();
+  const lessons = await getCourseLessons(course.id);
 
   const totalLessons = lessons?.length || 0;
   const totalDuration = lessons?.reduce((acc, l) => acc + (l.duration_min || 0), 0) || 0;
 
   const { data: { user } } = await supabase.auth.getUser();
   let isEnrolled = false;
-  let completedLessonIds = new Set<string>();
+  const completedLessonIds = new Set<string>();
 
   if (user) {
     const { data: enrollment } = await supabase
@@ -100,8 +116,8 @@ export default async function CourseDetails(props: {
   };
 
   return (
-    <div className="flex-1 w-full max-w-4xl mx-auto p-8 pt-20">
-      <div className="bg-surface border border-border rounded-xl p-8 mb-8 shadow-sm">
+    <div className="flex-1 w-full max-w-4xl mx-auto px-4 pb-8 pt-12 md:px-8 md:pt-20">
+      <div className="bg-surface border border-border rounded-xl p-4 sm:p-8 mb-8 shadow-sm">
         {course.thumbnail_url && (
           <div className="w-full aspect-video mb-6 rounded-md overflow-hidden border border-border relative">
             <Image 

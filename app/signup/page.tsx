@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { signup, signInWithGoogle } from "@/app/auth/actions";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { Input } from "@/components/ui/input";
@@ -21,7 +22,7 @@ export default async function Signup(props: {
     <div className="flex-1 flex flex-col w-full px-8 sm:max-w-md justify-center gap-2 mx-auto pt-12 pb-12">
       <Link href="/" className="flex items-center justify-center gap-3 mb-6 hover:opacity-90 transition-opacity">
         <div className="flex items-center justify-center bg-surface border border-border p-1 rounded-full shadow-sm w-12 h-12 shrink-0">
-          <img src="/Logo.png" alt="Breaking Books Logo" className="h-full w-full object-contain rounded-full" />
+          <Image src="/Logo.png" alt="" width={40} height={40} className="h-full w-full object-contain rounded-full" />
         </div>
         <span className="font-bold text-2xl tracking-tight text-foreground">Breaking Books</span>
       </Link>
@@ -48,6 +49,11 @@ export default async function Signup(props: {
           </div>
         )}
 
+        <p className="text-sm text-muted">
+          If you are under 18, ask a parent or guardian before signing up. Read our{" "}
+          <Link href="/privacy" className="text-accent underline">Privacy Policy</Link> and{" "}
+          <Link href="/terms" className="text-accent underline">Terms of Use</Link>.
+        </p>
         <form action={signInWithGoogle}>
           <SubmitButton
             variant="outline"

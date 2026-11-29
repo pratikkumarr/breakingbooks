@@ -1,9 +1,9 @@
-export default function Loading() {
+export default function CourseCatalogSkeleton() {
   return (
-    <div className="flex-1 w-full max-w-6xl mx-auto p-8 pt-20 animate-pulse">
+    <div aria-hidden="true" className="flex-1 w-full max-w-6xl mx-auto p-4 md:p-8 md:pt-20 animate-pulse">
       <div className="mb-10">
         <div className="h-10 w-48 bg-surface rounded-md mb-4" />
-        <div className="h-6 w-96 bg-surface rounded-md" />
+        <div className="h-6 w-full max-w-96 bg-surface rounded-md" />
       </div>
       <div className="h-[72px] mb-8 bg-surface rounded-lg w-full" />
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

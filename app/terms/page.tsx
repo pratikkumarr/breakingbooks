@@ -1,51 +1,41 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import { Metadata } from "next";
+import TrustPage, { trustLink } from "@/components/TrustPage";
 
 export const metadata: Metadata = {
-  title: "Terms of Use | Breaking Books",
-  description: "Terms of Use for Breaking Books educational platform.",
+  title: "Terms of Use",
+  description: "Terms for using Breaking Books courses, lesson resources and accounts.",
+  alternates: { canonical: "/terms" },
 };
 
 export default function TermsPage() {
   return (
-    <div className="flex-1 w-full max-w-4xl mx-auto p-4 md:p-8 pt-20">
-      <div className="prose prose-invert max-w-none">
-        <h1 className="text-3xl font-bold tracking-tight text-foreground mb-6">Terms of Use</h1>
-        
-        <div className="space-y-6 text-muted">
-          <section>
-            <h2 className="text-xl font-semibold text-foreground mb-3">Platform Usage</h2>
-            <p>
-              Breaking Books is a free educational platform for CBSE students. Course content (videos, notes) is provided for personal educational use only and may not be redistributed or resold.
-            </p>
-          </section>
-
-          <section>
-            <h2 className="text-xl font-semibold text-foreground mb-3">Accounts</h2>
-            <p>
-              Accounts are for individual use. Breaking Books reserves the right to remove content or suspend accounts that violate these terms.
-            </p>
-          </section>
-
-          <section>
-            <h2 className="text-xl font-semibold text-foreground mb-3">Disclaimer</h2>
-            <p>
-              The platform is provided as-is without warranty.
-            </p>
-          </section>
-
-          <section>
-            <h2 className="text-xl font-semibold text-foreground mb-3">Contact</h2>
-            <p>
-              For questions, contact us via the <Link href="/contact" className="text-accent hover:underline">Contact page</Link>.
-            </p>
-          </section>
-
-          <p className="pt-8 text-sm">
-            Last updated: August 1, 2026
-          </p>
-        </div>
-      </div>
-    </div>
+    <TrustPage title="Terms of Use">
+      <p className="text-sm">Last updated <time dateTime="2026-11-29">29 November 2026</time></p>
+      <section>
+        <h2>Learning resources</h2>
+        <p>Breaking Books provides courses, videos and study resources for personal learning. Public resources can be viewed without creating an account. Course materials supplement classroom study and official syllabus and exam information. Read our <Link className={trustLink} href="/disclaimer">Educational Disclaimer</Link> for details.</p>
+      </section>
+      <section>
+        <h2>Accounts and acceptable use</h2>
+        <p>Use accurate information when registering and keep your sign-in details private. If you are under 18, ask a parent or guardian before creating an account. Do not impersonate someone, access another person’s account, send abusive messages, or interfere with the website or other learners. We may restrict or suspend access for misuse or to protect users and the service.</p>
+      </section>
+      <section>
+        <h2>Intellectual property</h2>
+        <p>Breaking Books and the respective rights holders retain their rights in site content and third-party material. You may use materials for personal study. Obtain permission before republishing, redistributing or reselling them unless the material’s license or applicable law permits it.</p>
+      </section>
+      <section>
+        <h2>Third-party links and advertising</h2>
+        <p>External services, including YouTube, have their own terms and privacy policies. If eligible pages carry advertising in the future, advertisers are responsible for their offers and claims. Review an advertiser’s terms before sharing information or making a purchase. See our <Link className={trustLink} href="/privacy">Privacy Policy</Link> for information about advertising and privacy choices.</p>
+      </section>
+      <section>
+        <h2>Availability and limits</h2>
+        <p>We aim to provide accurate, useful resources. Content and availability may change, and we cannot promise uninterrupted access, error-free materials or a particular exam outcome. These terms apply to use of the website and preserve any rights and remedies you have under applicable law.</p>
+      </section>
+      <section>
+        <h2>Questions</h2>
+        <p>Use the <Link className={trustLink} href="/contact">Contact page</Link> to ask about these terms or report a problem with a resource.</p>
+      </section>
+    </TrustPage>
   );
 }
