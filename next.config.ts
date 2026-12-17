@@ -23,7 +23,9 @@ const nextConfig: NextConfig = {
     ];
   },
   images: {
-    formats: ['image/avif', 'image/webp'],
+    // Bypass Vercel Image Optimization transformations so pre-optimised local WebP assets
+    // and remote Supabase/YouTube images are served directly without hitting Hobby quota limits.
+    unoptimized: true,
     remotePatterns: [
       {
         protocol: 'https',

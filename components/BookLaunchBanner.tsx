@@ -17,7 +17,7 @@ const PLACEMENT_MAX_WIDTH: Record<BannerPlacement, string> = {
 const PLACEMENT_SIZES: Record<BannerPlacement, string> = {
   homepage: "(max-width: 768px) calc(100vw - 2rem), 768px",
   coursePages: "(max-width: 704px) calc(100vw - 2rem), 672px",
-  lessonPages: "(max-width: 608px) calc(100vw - 2rem), 576px",
+  lessonPages: "(max-width: 767px) calc(100vw - 2rem), 320px",
 };
 
 interface BookLaunchBannerProps {
@@ -54,8 +54,8 @@ export function BookLaunchBanner({
       width={campaign.imageWidth}
       height={campaign.imageHeight}
       priority={isHomepage}
+      unoptimized
       sizes={PLACEMENT_SIZES[placement]}
-      quality={90}
       className="w-full h-auto block"
     />
   );

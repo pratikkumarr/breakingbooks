@@ -54,8 +54,9 @@ The HTML `download` attribute is silently ignored by browsers for cross-origin U
 ## 2026-12-17 — Centralised Promotional Banner System (CBSE Class 10 IT 402 Book Launch)
 
 ### Feature
-- Added a centralised, config-driven promotional banner system (`itBookCampaign`) for the upcoming **CBSE Class 10 Information Technology (402) Question Bank + Sample Papers (2026–27)** book using `/it-book-banner.png` (`1672×941`).
-- Displays on the homepage (above the hero section, priority-loaded), on all Class 10 IT (402) course pages (between course intro and lessons), and automatically on all lessons belonging to eligible Class 10 IT (402) courses.
+- Added a centralised, config-driven promotional banner system (`itBookCampaign`) for the upcoming **CBSE Class 10 Information Technology (402) Question Bank + Sample Papers (2026–27)** book using pre-optimised `/it-book-banner.webp` (`1672×941`, 138 KB).
+- Displays on the homepage (above the hero section, priority-loaded), on all Class 10 IT (402) course pages (between course intro and lessons), and automatically on all lessons belonging to eligible Class 10 IT (402) courses (directly below the Resources card in the lesson sidebar).
+- Enabled `images: { unoptimized: true }` in `next.config.ts` and converted `homepage-banner.png` (2.28 MB) → `homepage-banner.webp` (188 KB) so all local and remote (`*.supabase.co`, `i.ytimg.com`) images bypass Vercel's `/_next/image` endpoint, eliminating Hobby Image Optimization quota exhaustion.
 - Excludes Class 9 IT, Class 10 AI (417), Class 11/12 courses, and non-course routes (admin, auth, contact, legal pages).
 
 ### Files Created / Modified

@@ -55,12 +55,11 @@ export default async function Home() {
       {/* Absolute Ambient Background Texture starting from the top */}
       <div className="absolute top-0 inset-x-0 h-[700px] md:h-[800px] z-[-1] overflow-hidden pointer-events-none select-none">
         <Image 
-          src="/homepage-banner.png" 
+          src="/homepage-banner.webp" 
           alt=""
           fill
           priority
           sizes="100vw"
-          quality={50}
           className="object-cover object-top opacity-15"
         />
         {/* Gradient overlay to smoothly taper the image into the background color */}

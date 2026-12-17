@@ -42,3 +42,12 @@ AI Tool must add every change in this file
   - `app/courses/[slug]/lessons/[lessonId]/page.tsx` — Extended `getPublicLesson` to include parent course `class_level, subject` and mounted `BookLaunchBanner` below the lesson viewer/resources area.
   - `PROJECT.md`, `progress.md` — Documented campaign architecture and course classification rules.
 - **Classification Note**: `courses` has no `subject_code` column (`courses.subject` stores `"IT"` / `"AI"`). `isCourseEligibleForCampaign()` normalises `class_level` and matches `subject` against `"IT"`, `"Information Technology"`, and `"402"` while excluding other classes and subjects/codes (`417`, `802`, `843`).
+
+### WebP Migration & Zero-Quota Image Optimization Strategy
+- **Root Cause Fixed**: Vercel Hobby Image Optimization transformations (5,000 limit) were exhausted, breaking `/_next/image` requests (and `public/it-book-banner.png` was replaced with `public/it-book-banner.webp`).
+- **Files Modified**:
+  - `lib/campaigns.ts` — Updated `itBookCampaign.image` to `/it-book-banner.webp`.
+  - `components/BookLaunchBanner.tsx` — Added `unoptimized`, removed `quality={90}`, updated `lessonPages` `sizes` for sidebar placement.
+  - `app/courses/[slug]/lessons/[lessonId]/page.tsx` — Moved `BookLaunchBanner` directly below the Resources card in the lesson sidebar column.
+  - `app/page.tsx` — Migrated ambient background from `/homepage-banner.png` (2.28 MB) to `/homepage-banner.webp` (188 KB) and removed `quality={50}`.
+  - `next.config.ts` — Enabled `images: { unoptimized: true }` globally to eliminate Vercel runtime image transformation quota usage across local and remote (`*.supabase.co`, `i.ytimg.com`) images.

@@ -33,7 +33,7 @@ export interface BookCampaignConfig {
  */
 export const itBookCampaign: BookCampaignConfig = {
   enabled: true,
-  image: "/it-book-banner.png",
+  image: "/it-book-banner.webp",
   imageWidth: 1672,
   imageHeight: 941,
   title: "CBSE Class 10 Information Technology (402) Question Bank + Sample Papers",

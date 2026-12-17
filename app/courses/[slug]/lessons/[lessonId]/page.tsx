@@ -8,6 +8,7 @@ import { toggleLessonProgress } from "@/app/courses/actions";
 import { FileText, ArrowLeft, Circle, Play } from "lucide-react";
 import { MarkCompleteButton } from "@/components/MarkCompleteButton";
 import { BookLaunchBanner } from "@/components/BookLaunchBanner";
+import { shouldRenderBookBanner } from "@/lib/campaigns";
 import { isLessonStorageUrl, parseHttpsUrl } from "@/lib/lesson-resources";
 
 type Resource = { url: URL; label: string };
@@ -121,6 +122,7 @@ export default async function LessonViewer({ params }: LessonProps) {
 
   const video = getYouTubeVideo(lesson.youtube_url);
   const resources = parseResources(lesson.pdf_url);
+  const showBookBanner = shouldRenderBookBanner("lessonPages", course);
 
   return (
     <div className="flex-1 w-full max-w-5xl mx-auto p-4 md:p-8 pt-8">
@@ -186,9 +188,10 @@ export default async function LessonViewer({ params }: LessonProps) {
           </div>
         </div>
 
-        {resources.length > 0 && (
-            <div className="w-full md:w-80 shrink-0">
-              <div className="bg-surface border border-border rounded-xl p-6 sticky top-24">
+        {(resources.length > 0 || showBookBanner) && (
+          <div className="w-full md:w-80 shrink-0 flex flex-col gap-6">
+            {resources.length > 0 && (
+              <div className="bg-surface border border-border rounded-xl p-6">
                 <h2 className="text-lg font-semibold text-foreground mb-4">Resources</h2>
                 {/* Each download is routed through /api/pdf-download so the browser
                     saves the file as "<label or lesson-title>.pdf" rather than the
@@ -223,16 +226,16 @@ export default async function LessonViewer({ params }: LessonProps) {
                   })}
                 </div>
               </div>
-            </div>
+            )}
+
+            <BookLaunchBanner
+              placement="lessonPages"
+              course={course}
+            />
+          </div>
         )}
 
       </div>
-
-      <BookLaunchBanner
-        placement="lessonPages"
-        course={course}
-        className="mt-8"
-      />
     </div>
   );
 }
