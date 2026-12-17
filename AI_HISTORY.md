@@ -29,3 +29,16 @@ AI Tool must add every change in this file
   - Updated the route handler to append `?verified=true` to the URL upon successful redirection.
   - Added a `Toast` component and updated the homepage (`app/page.tsx`) to read the `searchParams`. If `verified=true` is present, it displays a success toast saying "Email verified! You're now logged in."
   - **Note for Developers**: The Supabase Dashboard "Confirm signup" email template should use `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email` as the confirmation link to leverage this flow correctly.
+
+## Date: 2026-12-17
+
+### Centralised Promotional Book Banner System (`itBookCampaign`)
+- **Files Created**:
+  - `lib/campaigns.ts` — Centralised campaign config (`itBookCampaign`) and dynamic course/placement/Amazon-URL helpers.
+  - `components/BookLaunchBanner.tsx` — Reusable Server Component wrapping `next/image` (`/it-book-banner.png`, `1672x941`) with placement-aware responsive sizing and Coming Soon / Amazon Available behaviour.
+- **Files Modified**:
+  - `app/page.tsx` — Added homepage banner immediately below navbar and above hero section with `priority` loading.
+  - `app/courses/[slug]/page.tsx` — Extended `getPublicCourse` to select `class_level, subject` and mounted `BookLaunchBanner` between course intro and lessons list.
+  - `app/courses/[slug]/lessons/[lessonId]/page.tsx` — Extended `getPublicLesson` to include parent course `class_level, subject` and mounted `BookLaunchBanner` below the lesson viewer/resources area.
+  - `PROJECT.md`, `progress.md` — Documented campaign architecture and course classification rules.
+- **Classification Note**: `courses` has no `subject_code` column (`courses.subject` stores `"IT"` / `"AI"`). `isCourseEligibleForCampaign()` normalises `class_level` and matches `subject` against `"IT"`, `"Information Technology"`, and `"402"` while excluding other classes and subjects/codes (`417`, `802`, `843`).

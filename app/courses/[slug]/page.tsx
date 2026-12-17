@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { enrollInCourse } from "@/app/courses/actions";
 import { EnrollButton } from "./EnrollButton";
+import { BookLaunchBanner } from "@/components/BookLaunchBanner";
 import { CheckCircle2 } from "lucide-react";
 import type { Metadata } from "next";
 import { cache } from "react";
@@ -12,7 +13,7 @@ const getPublicCourse = cache(async (slug: string) => {
   const supabase = await createClient();
   const { data } = await supabase
     .from("courses")
-    .select("id, title, description, thumbnail_url")
+    .select("id, title, description, thumbnail_url, class_level, subject")
     .eq("slug", slug)
     .eq("published", true)
     .maybeSingle();
@@ -150,6 +151,12 @@ export default async function CourseDetails(props: {
           </form>
         </div>
       </div>
+
+      <BookLaunchBanner
+        placement="coursePages"
+        course={course}
+        className="mb-8"
+      />
 
       <div>
         <h2 className="text-2xl font-semibold text-foreground mb-6">Course Lessons</h2>

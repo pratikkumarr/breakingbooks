@@ -47,3 +47,8 @@
 
 ## TODO before enabling AdSense:
 update /privacy cookies section to accurately describe ad-related cookies/tracking, add a cookie consent banner if required for your audience/region, review AdSense's policies on sites primarily used by minors (CBSE Class 9-12 students — Google has specific requirements around ads on child-directed or mixed-audience content, must be reviewed before enabling).
+
+## Promotional Book Campaign System
+- **Centralised config & eligibility**: `lib/campaigns.ts` (`itBookCampaign`) controls global toggle (`enabled`), artwork (`image`, `imageWidth`, `imageHeight`), launch state (`status`: `'coming-soon' | 'available'`), Amazon product URL (`amazonUrl`), and per-placement toggles (`placements`: `homepage`, `coursePages`, `lessonPages`).
+- **Component**: `components/BookLaunchBanner.tsx` (Server Component using `next/image` with intrinsic aspect ratio `1672x941`, priority loading on homepage, lazy loading on course/lesson pages, and external link activation only when `status === 'available'` and `amazonUrl` is a valid non-homepage HTTPS Amazon URL).
+- **Course classification approach**: `courses` has no dedicated `subject_code` column (`courses.subject` stores `"IT"` / `"AI"` and `courses.class_level` stores `"9"`–`"12"`). Eligibility is derived dynamically from the parent course's `class_level` and `subject` via `isCourseEligibleForCampaign()` (matching Class 10 + `"IT"` / `"Information Technology"` / `"402"` while rejecting Class 9/11/12 and AI/417/802/843). Lessons inherit eligibility directly from their parent course query with zero extra database queries or schema changes.

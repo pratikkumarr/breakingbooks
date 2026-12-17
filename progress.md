@@ -48,3 +48,26 @@ The HTML `download` attribute is silently ignored by browsers for cross-origin U
 - Only resources with a non-empty URL are persisted (`validResources` filter in `handleSaveLesson`).
 - The lesson list row now shows a resource count badge (e.g. "· 3 resources") for quick admin reference.
 - Download filenames: label → lesson title → Supabase UUID fallback (handled by the proxy route).
+
+---
+
+## 2026-12-17 — Centralised Promotional Banner System (CBSE Class 10 IT 402 Book Launch)
+
+### Feature
+- Added a centralised, config-driven promotional banner system (`itBookCampaign`) for the upcoming **CBSE Class 10 Information Technology (402) Question Bank + Sample Papers (2026–27)** book using `/it-book-banner.png` (`1672×941`).
+- Displays on the homepage (above the hero section, priority-loaded), on all Class 10 IT (402) course pages (between course intro and lessons), and automatically on all lessons belonging to eligible Class 10 IT (402) courses.
+- Excludes Class 9 IT, Class 10 AI (417), Class 11/12 courses, and non-course routes (admin, auth, contact, legal pages).
+
+### Files Created / Modified
+| File | Change |
+|---|---|
+| `lib/campaigns.ts` | **New** — Centralised `itBookCampaign` config, class/subject eligibility matching, placement checks, and Amazon product URL validation. |
+| `components/BookLaunchBanner.tsx` | **New** — Reusable Server Component using `next/image` with intrinsic aspect ratio preservation, responsive placement max-widths, and Coming Soon vs Available link handling. |
+| `app/page.tsx` | **Modified** — Renders `BookLaunchBanner` (`placement="homepage"`) below the navbar and above the hero section. |
+| `app/courses/[slug]/page.tsx` | **Modified** — Selects `class_level, subject` in `getPublicCourse` and renders `BookLaunchBanner` (`placement="coursePages"`). |
+| `app/courses/[slug]/lessons/[lessonId]/page.tsx` | **Modified** — Includes parent course `class_level, subject` in `getPublicLesson` and renders `BookLaunchBanner` (`placement="lessonPages"`). |
+| `PROJECT.md`, `AI_HISTORY.md` | **Modified** — Documented campaign configuration and classification approach. |
+
+### Classification & Zero-Extra-Query Notes
+- Supabase `courses` stores `class_level` (e.g. `"10"`) and `subject` (e.g. `"IT"` or `"AI"`) without a dedicated `subject_code` column. Eligibility matches `class_level === 10` and `subject` matching `"IT"`, `"Information Technology"`, or `"402"` while rejecting conflicting codes (`417`, `802`, `843`) and other subjects.
+- Both course and lesson pages reuse their existing `courses` query, adding zero extra database queries and requiring no schema changes.

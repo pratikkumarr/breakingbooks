@@ -4,6 +4,8 @@ import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import type { Metadata } from "next";
 import { TypewriterText } from "@/components/TypewriterText";
 import { VerifyToast } from "@/components/VerifyToast";
+import { BookLaunchBanner } from "@/components/BookLaunchBanner";
+import { shouldRenderBookBanner } from "@/lib/campaigns";
 import { youtubeChannel } from "@/lib/site";
 
 export const revalidate = 300;
@@ -45,6 +47,8 @@ export default async function Home() {
     .order("created_at", { ascending: false })
     .limit(4);
 
+  const showBookBanner = shouldRenderBookBanner("homepage");
+
   return (
     <div className="flex-1 w-full flex flex-col items-center relative">
       <VerifyToast />
@@ -63,8 +67,13 @@ export default async function Home() {
         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-background/60 to-background" />
       </div>
 
+      <BookLaunchBanner
+        placement="homepage"
+        className="max-w-6xl px-4 sm:px-6 pt-6 md:pt-8 z-10 relative"
+      />
+
       {/* Hero Section */}
-      <section className="w-full max-w-6xl px-6 py-24 md:py-32 flex flex-col items-center text-center gap-6">
+      <section className={`w-full max-w-6xl px-6 flex flex-col items-center text-center gap-6 ${showBookBanner ? "pt-10 pb-20 md:pt-14 md:pb-24" : "py-24 md:py-32"}`}>
         <h1 className="text-5xl md:text-7xl font-bold tracking-tight z-10 relative">
           <span className="text-foreground">Welcome to </span>
           <TypewriterText text="Breaking Books!" className="text-accent" />

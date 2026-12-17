@@ -7,6 +7,7 @@ import { cache } from "react";
 import { toggleLessonProgress } from "@/app/courses/actions";
 import { FileText, ArrowLeft, Circle, Play } from "lucide-react";
 import { MarkCompleteButton } from "@/components/MarkCompleteButton";
+import { BookLaunchBanner } from "@/components/BookLaunchBanner";
 import { isLessonStorageUrl, parseHttpsUrl } from "@/lib/lesson-resources";
 
 type Resource = { url: URL; label: string };
@@ -58,7 +59,7 @@ const getPublicLesson = cache(async (slug: string, lessonId: string) => {
   const supabase = await createClient();
   const { data: course } = await supabase
     .from("courses")
-    .select("id")
+    .select("id, class_level, subject")
     .eq("slug", slug)
     .eq("published", true)
     .maybeSingle();
@@ -70,14 +71,17 @@ const getPublicLesson = cache(async (slug: string, lessonId: string) => {
     .eq("id", lessonId)
     .eq("course_id", course.id)
     .maybeSingle();
-  return lesson;
+  if (!lesson) return null;
+
+  return { lesson, course };
 });
 
 type LessonProps = { params: Promise<{ slug: string; lessonId: string }> };
 
 export async function generateMetadata({ params }: LessonProps): Promise<Metadata> {
   const { slug, lessonId } = await params;
-  const lesson = await getPublicLesson(slug, lessonId);
+  const data = await getPublicLesson(slug, lessonId);
+  const lesson = data?.lesson;
   return {
     title: lesson?.title ?? "Lesson Not Found",
     alternates: lesson ? { canonical: `/courses/${encodeURIComponent(slug)}/lessons/${encodeURIComponent(lessonId)}` } : undefined,
@@ -87,8 +91,9 @@ export async function generateMetadata({ params }: LessonProps): Promise<Metadat
 
 export default async function LessonViewer({ params }: LessonProps) {
   const { slug, lessonId } = await params;
-  const lesson = await getPublicLesson(slug, lessonId);
-  if (!lesson) notFound();
+  const data = await getPublicLesson(slug, lessonId);
+  if (!data) notFound();
+  const { lesson, course } = data;
 
   const supabase = await createClient();
   // Check auth and progress
@@ -222,6 +227,12 @@ export default async function LessonViewer({ params }: LessonProps) {
         )}
 
       </div>
+
+      <BookLaunchBanner
+        placement="lessonPages"
+        course={course}
+        className="mt-8"
+      />
     </div>
   );
 }
