@@ -1,96 +1,51 @@
-import { createClient } from "@/utils/supabase/server";
-import { redirect } from "next/navigation";
-import { SubmitButton } from "@/components/ui/submit-button";
-import { updateProfile } from "./actions";
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import type { Metadata } from "next";
+import { createClient } from "@/utils/supabase/server";
+import { updateProfile } from "./actions";
+import { Container } from "@/components/ui/Container";
+import { Breadcrumb } from "@/components/ui/Breadcrumb";
+import { Input } from "@/components/ui/input";
+import { Notice } from "@/components/ui/Notice";
+import { SubmitButton } from "@/components/ui/submit-button";
+import { buttonStyles, fieldStyles, labelStyles } from "@/components/ui/button-styles";
 
-export default async function ProfilePage(props: {
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
-}) {
-  const searchParams = await props.searchParams;
+export const metadata: Metadata = { title: "Profile" };
+
+export default async function ProfilePage(props: { searchParams: Promise<{ [key: string]: string | string[] | undefined }> }) {
+  const sp = await props.searchParams;
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-
-  if (!user) {
-    redirect("/login");
-  }
-
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("full_name, class_level")
-    .eq("id", user.id)
-    .single();
+  if (!user) redirect("/login");
+  const { data: profile } = await supabase.from("profiles").select("full_name, class_level").eq("id", user.id).single();
+  const errorText = sp.error || sp.message;
 
   return (
-    <div className="flex-1 w-full max-w-2xl mx-auto p-4 md:p-8 pt-10 md:pt-20">
-      <div className="mb-8 flex items-center justify-between">
-        <h1 className="text-2xl font-bold tracking-tight text-foreground">Edit Profile</h1>
-        <Link href="/dashboard" className="text-sm font-medium text-muted hover:text-foreground transition-colors duration-200">
-          &larr; Back to Dashboard
-        </Link>
-      </div>
-
-      <div className="bg-surface border border-border rounded-xl p-6 md:p-8 shadow-sm">
-        <form className="flex flex-col gap-6" action={updateProfile}>
-          <div className="flex flex-col gap-2">
-            <label htmlFor="email" className="text-sm font-medium text-foreground">Email</label>
-            <input
-              type="email"
-              id="email"
-              name="email"
-              value={user.email || ""}
-              disabled
-              className="px-4 py-3 bg-background border border-border rounded-md text-muted cursor-not-allowed focus:outline-none min-h-[44px]"
-            />
-            <p className="text-xs text-muted">Your email address is managed securely and cannot be changed here.</p>
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <label htmlFor="full_name" className="text-sm font-medium text-foreground">Full Name</label>
-            <input
-              type="text"
-              id="full_name"
-              name="full_name"
-              defaultValue={profile?.full_name || ""}
-              placeholder="e.g. Rahul Kumar"
-              className="px-4 py-3 bg-background border border-border rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-accent min-h-[44px]"
-            />
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <label htmlFor="class_level" className="text-sm font-medium text-foreground">Class Level</label>
-            <select
-              id="class_level"
-              name="class_level"
-              defaultValue={profile?.class_level || ""}
-              className="px-4 py-3 bg-background border border-border rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-accent min-h-[44px] appearance-none"
-            >
-              <option value="">Select Class</option>
-              <option value="9">Class 9</option>
-              <option value="10">Class 10</option>
-              <option value="11">Class 11</option>
-              <option value="12">Class 12</option>
-            </select>
-          </div>
-
-          {searchParams && (searchParams.error || searchParams.message) && (
-            <div className="p-4 bg-red-500/10 border border-red-500/20 text-red-500 rounded-md text-sm">
-              {searchParams.error || searchParams.message}
-            </div>
-          )}
-          {searchParams && searchParams.success && (
-            <div className="p-4 bg-green-500/10 border border-green-500/20 text-green-500 rounded-md text-sm">
-              Profile updated successfully.
-            </div>
-          )}
-
-          <div className="mt-4 flex justify-end">
-            <SubmitButton pendingText="Saving...">
-              Save Changes
-            </SubmitButton>
-          </div>
-        </form>
-      </div>
-    </div>
+    <Container width="narrow" className="py-10 md:py-14">
+      <Breadcrumb items={[{ label: "My dashboard", href: "/dashboard" }, { label: "Profile" }]} />
+      <h1 className="mt-4 text-4xl font-semibold">Your profile</h1>
+      <p className="mt-2 text-muted">Keep your name and class up to date.</p>
+      <form action={updateProfile} className="mt-8 flex flex-col gap-5 rounded-3xl bg-surface p-6 shadow-[var(--shadow-card)] sm:p-8">
+        {errorText && <Notice tone="error">{String(errorText)}</Notice>}
+        {sp.success && <Notice tone="success">Profile updated.</Notice>}
+        <Input id="email" name="email" type="email" label="Email" value={user.email ?? ""} disabled hint="Your sign-in email can't be changed here." />
+        <Input id="full_name" name="full_name" label="Full name" autoComplete="name" defaultValue={profile?.full_name ?? ""} />
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="class_level" className={labelStyles}>Class</label>
+          <select id="class_level" name="class_level" defaultValue={profile?.class_level ?? ""} className={fieldStyles}>
+            <option value="">Select your class</option>
+            <option value="9">Class 9</option>
+            <option value="10">Class 10</option>
+            <option value="11">Class 11</option>
+            <option value="12">Class 12</option>
+            <option value="other">Other (teacher, parent…)</option>
+          </select>
+        </div>
+        <div className="mt-2 flex flex-col-reverse gap-3 border-t border-line pt-5 sm:flex-row sm:justify-end">
+          <Link href="/dashboard" className={buttonStyles({ variant: "ghost" })}>Cancel</Link>
+          <SubmitButton pendingText="Saving...">Save changes</SubmitButton>
+        </div>
+      </form>
+    </Container>
   );
 }

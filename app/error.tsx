@@ -2,38 +2,19 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
+import { Container } from "@/components/ui/Container";
+import { buttonStyles } from "@/components/ui/button-styles";
 
-export default function Error({
-  error,
-  reset,
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
-  useEffect(() => {
-    console.error(error);
-  }, [error]);
-
+export default function Error({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  useEffect(() => { console.error(error); }, [error]);
   return (
-    <div className="flex-1 flex flex-col items-center justify-center p-8 text-center min-h-[60vh]">
-      <h2 className="text-3xl font-bold tracking-tight text-foreground mb-4">Something went wrong!</h2>
-      <p className="text-muted text-lg mb-8 max-w-md">
-        An unexpected error occurred. We've been notified and are looking into it.
-      </p>
-      <div className="flex gap-4">
-        <button
-          onClick={() => reset()}
-          className="inline-flex items-center justify-center rounded-md bg-accent px-6 py-3 text-sm font-medium text-background hover:opacity-90 transition-all duration-200"
-        >
-          Try again
-        </button>
-        <Link 
-          href="/" 
-          className="inline-flex items-center justify-center rounded-md border border-border bg-transparent px-6 py-3 text-sm font-medium text-foreground hover:bg-surface transition-all duration-200"
-        >
-          Return Home
-        </Link>
+    <Container width="narrow" className="flex flex-1 flex-col items-center justify-center py-16 text-center md:py-24">
+      <h1 className="text-3xl font-semibold sm:text-4xl">Something went wrong</h1>
+      <p className="mt-3 text-lg text-muted">This page couldn&apos;t load. Please try again. If it keeps happening, tell us on the contact page.</p>
+      <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+        <button type="button" onClick={() => reset()} className={buttonStyles({ size: "lg" })}>Try again</button>
+        <Link href="/" className={buttonStyles({ variant: "secondary", size: "lg" })}>Go home</Link>
       </div>
-    </div>
+    </Container>
   );
 }

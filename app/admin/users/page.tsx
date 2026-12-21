@@ -1,103 +1,50 @@
+import { redirect } from "next/navigation";
+import { Search } from "lucide-react";
 import { createClient } from "@/utils/supabase/server";
 import { createAdminClient } from "@/utils/supabase/admin";
-import { Search } from "lucide-react";
-import { RoleSelect } from "./role-select";
-import Link from "next/link";
-import { redirect } from "next/navigation";
+import { RoleSelect } from "@/components/admin/RoleSelect";
+import { fieldStyles } from "@/components/ui/button-styles";
 
-export default async function AdminUsersPage(props: {
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
-}) {
-  const searchParams = await props.searchParams;
-  const q = typeof searchParams?.q === "string" ? searchParams.q : "";
-  
+export default async function AdminUsersPage(props: { searchParams: Promise<{ [key: string]: string | string[] | undefined }> }) {
+  const sp = await props.searchParams;
+  const q = typeof sp.q === "string" ? sp.q.slice(0, 80) : "";
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-
-  if (!user) {
-    redirect("/login");
-  }
-
-  const adminClient = await createAdminClient();
-
-  let query = adminClient
-    .from("profiles")
-    .select("id, full_name, class_level, role, created_at")
-    .order("created_at", { ascending: false });
-
-  if (q) {
-    query = query.ilike("full_name", `%${q}%`);
-  }
-
-  const { data: users, error } = await query;
+  if (!user) redirect("/login");
+  const admin = await createAdminClient();
+  let query = admin.from("profiles").select("id, full_name, class_level, role, created_at").order("created_at", { ascending: false });
+  if (q) query = query.ilike("full_name", `%${q}%`);
+  const { data: users } = await query;
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <h1 className="text-2xl font-bold text-[var(--foreground)]">Users</h1>
-        
-        {/* Search form */}
-        <form className="relative w-full sm:w-64">
-          <input
-            type="text"
-            name="q"
-            defaultValue={q}
-            placeholder="Search by name..."
-            className="w-full pl-10 pr-4 py-2 bg-[var(--background)] border border-[var(--border)] rounded-md text-sm focus:outline-none focus:border-[var(--accent)] transition-colors duration-200"
-          />
-          <Search className="absolute left-3 top-2.5 text-[var(--muted)]" size={16} />
+    <div className="mx-auto w-full max-w-5xl space-y-6">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <h1 className="text-4xl font-semibold">Users <span className="text-2xl text-muted">({users?.length ?? 0})</span></h1>
+        <form role="search" className="relative w-full sm:w-72">
+          <label htmlFor="user-search" className="sr-only">Search users by name</label>
+          <Search aria-hidden="true" size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
+          <input id="user-search" type="search" name="q" defaultValue={q} placeholder="Search by name" className={`${fieldStyles} rounded-full pl-11`} />
         </form>
       </div>
-
-      <div className="bg-[var(--surface)] border border-[var(--border)] rounded-md overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse min-w-[600px]">
-            <thead>
-              <tr className="border-b border-[var(--border)] bg-[var(--background)]">
-                <th className="p-4 font-medium text-[var(--muted)] whitespace-nowrap">Full Name</th>
-                <th className="p-4 font-medium text-[var(--muted)] whitespace-nowrap">Class Level</th>
-                <th className="p-4 font-medium text-[var(--muted)] whitespace-nowrap">Role</th>
-                <th className="p-4 font-medium text-[var(--muted)] text-right whitespace-nowrap">Joined Date</th>
+      <div className="overflow-x-auto rounded-2xl bg-surface shadow-[var(--shadow-card)]">
+        <table className="w-full min-w-[620px] text-left">
+          <thead><tr className="bg-sand">
+            <th scope="col" className="p-4 text-sm font-semibold text-muted">Name</th>
+            <th scope="col" className="p-4 text-sm font-semibold text-muted">Class</th>
+            <th scope="col" className="p-4 text-sm font-semibold text-muted">Role</th>
+            <th scope="col" className="p-4 text-right text-sm font-semibold text-muted">Joined</th>
+          </tr></thead>
+          <tbody>
+            {users?.length ? users.map((p) => (
+              <tr key={p.id} className="border-t border-line">
+                <td className="p-4 font-semibold">{p.full_name || "Unknown"}{p.id === user.id && <span className="ml-2 text-xs text-muted">(you)</span>}</td>
+                <td className="p-4 text-muted">{p.class_level ? (p.class_level === "other" ? "Other" : `Class ${p.class_level}`) : "—"}</td>
+                <td className="p-4"><RoleSelect userId={p.id} currentRole={p.role || "student"} disabled={p.id === user.id} name={p.full_name || "this user"} /></td>
+                <td className="whitespace-nowrap p-4 text-right text-sm text-muted">{new Date(p.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</td>
               </tr>
-            </thead>
-            <tbody>
-              {(!users || users.length === 0) && (
-                <tr>
-                  <td colSpan={4} className="p-8 text-center text-[var(--muted)]">
-                    {q ? "No users found matching your search." : "No registered users found."}
-                  </td>
-                </tr>
-              )}
-              {users?.map((profile) => (
-                <tr key={profile.id} className="border-b border-[var(--border)] last:border-0 hover:bg-[var(--background)] transition-colors duration-200">
-                  <td className="p-4">
-                    <div className="font-medium text-[var(--foreground)]">{profile.full_name || "Unknown"}</div>
-                  </td>
-                  <td className="p-4 text-[var(--muted)]">
-                    {profile.class_level ? `Class ${profile.class_level}` : "-"}
-                  </td>
-                  <td className="p-4">
-                    <RoleSelect 
-                      userId={profile.id} 
-                      currentRole={profile.role || "student"} 
-                      disabled={profile.id === user.id} 
-                    />
-                    {profile.id === user.id && (
-                      <span className="text-xs text-[var(--muted)] ml-2">(You)</span>
-                    )}
-                  </td>
-                  <td className="p-4 text-right text-[var(--muted)] whitespace-nowrap">
-                    {new Date(profile.created_at).toLocaleDateString(undefined, {
-                      year: 'numeric',
-                      month: 'short',
-                      day: 'numeric'
-                    })}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+            )) : <tr><td colSpan={4} className="p-8 text-center text-muted">{q ? "No users match your search." : "No users yet."}</td></tr>}
+          </tbody>
+        </table>
       </div>
     </div>
   );

@@ -1,31 +1,21 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CheckCircle, X } from "lucide-react";
+import { CheckCircle2, X } from "lucide-react";
 
 export function Toast({ message }: { message: string }) {
-  const [isVisible, setIsVisible] = useState(true);
-
+  const [visible, setVisible] = useState(true);
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsVisible(false);
-    }, 5000); // 5 seconds
-    
-    return () => clearTimeout(timer);
+    const t = setTimeout(() => setVisible(false), 5000);
+    return () => clearTimeout(t);
   }, []);
-
-  if (!isVisible) return null;
-
+  if (!visible) return null;
   return (
-    <div className="fixed top-24 left-1/2 -translate-x-1/2 z-[100] flex items-center gap-4 bg-surface border border-accent/20 text-foreground px-6 py-4 rounded-lg shadow-lg animate-in slide-in-from-top-5 fade-in duration-300">
-      <CheckCircle className="text-green-500 w-6 h-6" />
-      <p className="text-base font-medium">{message}</p>
-      <button 
-        onClick={() => setIsVisible(false)}
-        className="text-muted hover:text-foreground transition-colors ml-2"
-        aria-label="Close toast"
-      >
-        <X className="w-5 h-5" />
+    <div role="status" aria-live="polite" className="animate-rise fixed inset-x-4 bottom-4 z-[100] mx-auto flex max-w-md items-center gap-3 rounded-2xl bg-brand-deep px-4 py-3 text-on-brand shadow-[var(--shadow-lift)] sm:bottom-6">
+      <CheckCircle2 className="h-5 w-5 shrink-0 text-marigold" aria-hidden="true" />
+      <p className="flex-1 text-[0.9375rem] font-semibold">{message}</p>
+      <button type="button" onClick={() => setVisible(false)} className="-mr-2 flex h-11 w-11 items-center justify-center rounded-full hover:bg-white/10" aria-label="Dismiss message">
+        <X className="h-5 w-5" aria-hidden="true" />
       </button>
     </div>
   );

@@ -1,61 +1,33 @@
-import Link from "next/link";
+import { redirect } from "next/navigation";
+import type { Metadata } from "next";
 import { LogOut } from "lucide-react";
 import { createClient } from "@/utils/supabase/server";
-import { redirect } from "next/navigation";
-import { AdminNav } from "./admin-nav";
 import { logout } from "@/app/auth/actions";
+import { AdminNav } from "@/components/admin/AdminNav";
 
-export default async function AdminLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export const metadata: Metadata = { title: "Admin", robots: { index: false, follow: false } };
+
+export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-
-  if (!user) {
-    redirect("/login");
-  }
-
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("role")
-    .eq("id", user.id)
-    .single();
-
-  if (profile?.role !== "admin") {
-    redirect("/");
-  }
+  if (!user) redirect("/login");
+  const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single();
+  if (profile?.role !== "admin") redirect("/");
 
   return (
-    <div className="flex flex-col md:flex-row min-h-screen bg-[var(--background)]">
-      {/* Sidebar */}
-      <aside className="w-full md:w-64 border-b md:border-b-0 md:border-r border-[var(--border)] bg-[var(--surface)] p-4 md:p-6 flex flex-col">
-        <div className="mb-4 md:mb-8">
-          <Link href="/admin" className="text-xl font-bold text-[var(--foreground)] tracking-tight">
-            Admin Panel
-          </Link>
-        </div>
-
-        <AdminNav />
-
-        <div className="pt-4 border-t border-[var(--border)] mt-4 md:mt-auto">
-          <form action={logout}>
-            <button
-              type="submit"
-              className="flex items-center justify-center md:justify-start gap-3 px-4 py-2 w-full rounded-md bg-red-600 text-white hover:bg-red-700 transition-all duration-200 min-h-[44px] cursor-pointer"
-            >
-              <LogOut size={18} />
-              Sign Out
+    <div className="flex flex-1 flex-col md:flex-row">
+      <aside className="border-b border-line bg-surface md:w-60 md:shrink-0 md:border-b-0 md:border-r">
+        <div className="flex h-full flex-col gap-4 p-4 md:sticky md:top-[4.25rem] md:h-auto md:p-5">
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand">Admin panel</p>
+          <AdminNav />
+          <form action={logout} className="md:border-t md:border-line md:pt-4">
+            <button type="submit" className="inline-flex min-h-11 w-full items-center gap-2 rounded-xl px-3 text-[0.9375rem] font-semibold text-coral hover:bg-coral-soft">
+              <LogOut aria-hidden="true" size={18} /> Log out
             </button>
           </form>
         </div>
       </aside>
-
-      {/* Main Content */}
-      <div className="flex-1 p-8 overflow-y-auto">
-        {children}
-      </div>
+      <div className="min-w-0 flex-1 bg-cream px-4 py-8 sm:px-6 lg:px-10">{children}</div>
     </div>
   );
 }

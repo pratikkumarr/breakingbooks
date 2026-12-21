@@ -21,3 +21,38 @@ export function isLessonStorageUrl(url: URL) {
     return false;
   }
 }
+
+export type LessonResource = { url: URL; label: string };
+
+/**
+ * The lessons.pdf_url column stores either a JSON array ([{"url":"…","label":"…"}]),
+ * a single legacy URL, or nothing.
+ */
+export function parseResources(raw: string | null | undefined): LessonResource[] {
+  const trimmed = raw?.trim();
+  if (!trimmed) return [];
+  let resources: unknown = [{ url: trimmed, label: "" }];
+  if (trimmed.startsWith("[")) {
+    try {
+      resources = JSON.parse(trimmed);
+    } catch {
+      return [];
+    }
+  }
+  if (!Array.isArray(resources)) return [];
+  return resources.flatMap((r) => {
+    if (typeof r?.url !== "string") return [];
+    const url = parseHttpsUrl(r.url);
+    const label = typeof r.label === "string" ? r.label.trim() : "";
+    return url ? [{ url, label }] : [];
+  });
+}
+
+/** Same-origin download link through /api/pdf-download (keeps a readable file name). */
+export function resourceHref(resource: LessonResource, fallbackName: string) {
+  const canDownload = isLessonStorageUrl(resource.url);
+  const href = canDownload
+    ? `/api/pdf-download?url=${encodeURIComponent(resource.url.href)}&filename=${encodeURIComponent(resource.label || fallbackName)}`
+    : resource.url.href;
+  return { href, canDownload };
+}

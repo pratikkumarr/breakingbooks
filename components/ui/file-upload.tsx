@@ -1,80 +1,57 @@
 "use client";
 
-import { useState, useRef } from "react";
-import { UploadCloud, Loader2 } from "lucide-react";
+import { useId, useRef, useState } from "react";
+import { Loader2, UploadCloud } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
+import { toWebp } from "@/lib/to-webp";
 
 interface FileUploadProps {
   bucket: string;
   onUploadSuccess: (url: string) => void;
   accept?: string;
+  label?: string;
   className?: string;
 }
 
-export function FileUpload({ bucket, onUploadSuccess, accept = "image/*", className = "" }: FileUploadProps) {
+/** Uploads a file to a Supabase Storage bucket and returns its public URL. */
+export function FileUpload({ bucket, onUploadSuccess, accept = "image/*", label = "Choose a file to upload", className = "" }: FileUploadProps) {
   const [isUploading, setIsUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const inputId = useId();
 
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
+  async function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const picked = e.target.files?.[0];
+    if (!picked) return;
     setIsUploading(true);
     setError(null);
     const supabase = createClient();
-
     try {
-      const fileExt = file.name.split('.').pop();
-      const fileName = `${Math.random().toString(36).substring(2, 15)}_${Date.now()}.${fileExt}`;
-      
-      const { error: uploadError } = await supabase.storage
-        .from(bucket)
-        .upload(fileName, file);
-
-      if (uploadError) {
-        throw uploadError;
-      }
-
-      const { data: { publicUrl } } = supabase.storage
-        .from(bucket)
-        .getPublicUrl(fileName);
-
+      // Images are converted to WebP (and scaled down) before upload.
+      const file = await toWebp(picked);
+      const ext = file.name.split(".").pop();
+      const fileName = `${Math.random().toString(36).substring(2, 15)}_${Date.now()}.${ext}`;
+      const { error: uploadError } = await supabase.storage.from(bucket).upload(fileName, file, { contentType: file.type || undefined });
+      if (uploadError) throw uploadError;
+      const { data: { publicUrl } } = supabase.storage.from(bucket).getPublicUrl(fileName);
       onUploadSuccess(publicUrl);
-    } catch (err: any) {
-      console.error('Upload error:', err);
-      setError(err.message || 'Error uploading file');
+    } catch (err: unknown) {
+      console.error("Upload error:", err);
+      setError((err as { message?: string })?.message || "Error uploading file");
     } finally {
       setIsUploading(false);
-      if (fileInputRef.current) {
-        fileInputRef.current.value = "";
-      }
+      if (inputRef.current) inputRef.current.value = "";
     }
-  };
+  }
 
   return (
-    <div className={`relative ${className}`}>
-      <label className="flex flex-col items-center justify-center w-full h-32 border border-dashed border-[var(--border)] rounded-md cursor-pointer bg-[var(--surface)] hover:border-[var(--muted)] transition-colors duration-200">
-        <div className="flex flex-col items-center justify-center pt-5 pb-6 text-center px-4">
-          {isUploading ? (
-            <Loader2 className="w-6 h-6 mb-2 text-[var(--accent)] animate-spin" />
-          ) : (
-            <UploadCloud className="w-6 h-6 mb-2 text-[var(--muted)]" />
-          )}
-          <p className="text-sm text-[var(--foreground)]">
-            {isUploading ? "Uploading..." : "Click to upload"}
-          </p>
-        </div>
-        <input 
-          ref={fileInputRef}
-          type="file" 
-          className="hidden" 
-          accept={accept} 
-          onChange={handleFileChange} 
-          disabled={isUploading}
-        />
+    <div className={className}>
+      <label htmlFor={inputId} className="flex min-h-24 w-full cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-line-strong bg-cream px-4 py-4 text-center hover:border-brand has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-brand">
+        {isUploading ? <Loader2 className="mb-1 h-6 w-6 animate-spin text-brand" aria-hidden="true" /> : <UploadCloud className="mb-1 h-6 w-6 text-muted" aria-hidden="true" />}
+        <span className="text-sm font-semibold">{isUploading ? "Uploading..." : label}</span>
+        <input id={inputId} ref={inputRef} type="file" className="sr-only" accept={accept} onChange={handleChange} disabled={isUploading} />
       </label>
-      {error && <p className="mt-2 text-sm text-red-500">{error}</p>}
+      {error && <p role="alert" className="mt-2 text-sm font-semibold text-coral">{error}</p>}
     </div>
   );
 }
