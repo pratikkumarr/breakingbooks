@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/utils/supabase/client";
 import { buttonStyles } from "@/components/ui/button-styles";
@@ -13,18 +14,31 @@ export type AuthState = { user: User | null; role: string | null; name: string |
 export function HeaderAuth() {
   const [auth, setAuth] = useState<AuthState | undefined>(undefined);
 
+  // Email login, logout and the auth callback run on the server and then move to a new
+  // page without a full reload, so check the session again whenever the page changes.
+  // onAuthStateChange covers changes made in the browser (token refresh, other tabs).
+  // (Login and logout always land on a different path, so the path alone is enough.)
+  const pathname = usePathname();
+
   useEffect(() => {
-    let mounted = true;
-    (async () => {
-      const supabase = createClient();
+    let active = true;
+    const supabase = createClient();
+    const load = async () => {
       const { data: { user } } = await supabase.auth.getUser();
-      if (!mounted) return;
+      if (!active) return;
       if (!user) return setAuth({ user: null, role: null, name: null });
       const { data: profile } = await supabase.from("profiles").select("role, full_name").eq("id", user.id).single();
-      if (mounted) setAuth({ user, role: profile?.role ?? null, name: profile?.full_name ?? null });
-    })();
-    return () => { mounted = false; };
-  }, []);
+      if (active) setAuth({ user, role: profile?.role ?? null, name: profile?.full_name ?? null });
+    };
+    load();
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") load();
+    });
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, [pathname]);
 
   return (
     <div className="flex items-center gap-2">
