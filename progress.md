@@ -103,3 +103,6 @@ The HTML `download` attribute is silently ignored by browsers for cross-origin U
 - Server-side price, signature verification, order re-check with Razorpay, webhook backup, private-bucket download with 60-second signed links.
 - New `/refunds` policy page, linked from the footer, terms and checkout.
 - To go live: run `supabase/migrations/20261222_book_orders.sql`, upload the full PDF to the private `book-files` bucket as `it-402-class-10-2026-27.pdf`, set the Razorpay env vars locally and in Vercel, add the webhook in Razorpay.
+
+## 2026-12-22 — Book price changed to ₹49
+- `pdfOffer.price` in `lib/books.ts` is now 49 (launch price for the first 100 buyers). Every price on the site reads from it.

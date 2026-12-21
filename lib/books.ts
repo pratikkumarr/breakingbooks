@@ -74,7 +74,7 @@ export const books: Book[] = [
     previewPdf: "/books/it-402-class-10-preview.pdf",
     previewPages: "Cover, contents, exam pattern, the first chapter pages, two pages of Sample Paper 4 and two more sample pages",
     pages: 144,
-    pdfOffer: { price: 99, regularPrice: null, limit: 100, note: "Launch price for the first 100 buyers" },
+    pdfOffer: { price: 49, regularPrice: null, limit: 100, note: "Launch price for the first 100 buyers" },
     courseSlug: "it-402-class-10-2026-27",
     pdfFile: "it-402-class-10-2026-27.pdf",
     downloadName: "Breaking Books IT 402 Class 10 Question Bank (2026-27).pdf",
