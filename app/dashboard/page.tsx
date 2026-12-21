@@ -2,7 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { ArrowRight, BookOpen, CheckCircle2, LogOut, Sparkles, Target, UserRound } from "lucide-react";
+import { ArrowRight, BookOpen, CheckCircle2, Download, LogOut, Sparkles, Target, UserRound } from "lucide-react";
 import { createClient } from "@/utils/supabase/server";
 import { logout } from "@/app/auth/actions";
 import { Container } from "@/components/ui/Container";
@@ -12,6 +12,7 @@ import { buttonStyles } from "@/components/ui/button-styles";
 import { getBestScores } from "@/lib/study-data";
 import { books } from "@/lib/books";
 import { BookSpotlight } from "@/components/BookSpotlight";
+import { getOwnedBookSlugs } from "@/lib/orders";
 
 export const metadata: Metadata = { title: "My dashboard" };
 
@@ -22,11 +23,14 @@ export default async function DashboardPage() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const [{ data: profile }, { data: enrollments }, scores] = await Promise.all([
+  const [{ data: profile }, { data: enrollments }, scores, owned] = await Promise.all([
     supabase.from("profiles").select("full_name, class_level").eq("id", user.id).single(),
     supabase.from("enrollments").select("id, courses:course_id (id, slug, title, thumbnail_url)").eq("user_id", user.id),
     getBestScores(user.id),
+    getOwnedBookSlugs(supabase, user.id),
   ]);
+  const ownedBooks = books.filter((b) => owned.has(b.slug));
+  const promoBook = books.find((b) => !owned.has(b.slug));
 
   const courses: Course[] = (enrollments ?? [])
     .map((e) => (Array.isArray(e.courses) ? e.courses[0] : e.courses) as Course | null)
@@ -110,7 +114,7 @@ export default async function DashboardPage() {
       </section>
 
       <Container width="wide" className="space-y-14 py-10 md:py-14">
-        {books[0] && <BookSpotlight book={books[0]} size="compact" />}
+        {promoBook && <BookSpotlight book={promoBook} size="compact" />}
 
         {resume && progress[resume.id]?.nextId && (
           <section aria-labelledby="resume-title" className="flex flex-col gap-5 rounded-3xl bg-marigold-soft p-6 sm:flex-row sm:items-center sm:p-8">
@@ -195,17 +199,40 @@ export default async function DashboardPage() {
           )}
         </section>
 
-        {/* Reserved for the paid online reader. Purchased books will be listed here after a server-side ownership check. */}
+        {/* Purchased books: paid orders read with the user's own client (RLS), downloads checked again on the server. */}
         <section id="my-library" aria-labelledby="library-title" className="scroll-mt-24">
           <h2 id="library-title" className="text-3xl font-semibold">My Library</h2>
-          <div className="mt-6 flex flex-col gap-4 rounded-3xl bg-mint p-6 sm:flex-row sm:items-center">
-            <BookOpen aria-hidden="true" className="h-10 w-10 shrink-0 text-brand" />
-            <div className="flex-1">
-              <p className="font-semibold">Your books will appear here</p>
-              <p className="mt-1 text-muted">Books you buy will be available to read and download from this page.</p>
+          {ownedBooks.length ? (
+            <ul className="mt-6 grid gap-4 md:grid-cols-2">
+              {ownedBooks.map((b) => {
+                const paidAt = owned.get(b.slug);
+                return (
+                  <li key={b.slug} className="flex gap-4 rounded-3xl bg-surface p-5 shadow-[var(--shadow-card)]">
+                    <Image src={b.cover.src} alt="" width={96} height={96} className="h-24 w-24 shrink-0 rounded-xl" />
+                    <div className="flex min-w-0 flex-1 flex-col">
+                      <h3 className="font-semibold leading-snug">{b.shortName}</h3>
+                      <p className="mt-1 text-sm text-muted">
+                        {b.title} · {b.session}
+                        {paidAt && <> · Bought {new Date(paidAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</>}
+                      </p>
+                      <a href={`/api/books/${b.slug}/download`} className={buttonStyles({ size: "sm", className: "mt-3 self-start" })}>
+                        <Download aria-hidden="true" className="h-4 w-4" /> Download PDF
+                      </a>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <div className="mt-6 flex flex-col gap-4 rounded-3xl bg-mint p-6 sm:flex-row sm:items-center">
+              <BookOpen aria-hidden="true" className="h-10 w-10 shrink-0 text-brand" />
+              <div className="flex-1">
+                <p className="font-semibold">Your books will appear here</p>
+                <p className="mt-1 text-muted">Books you buy will be available to download from this page.</p>
+              </div>
+              <Link href="/books" className={buttonStyles({ variant: "secondary" })}>See our books</Link>
             </div>
-            <Link href="/books" className={buttonStyles({ variant: "secondary" })}>See our books</Link>
-          </div>
+          )}
         </section>
       </Container>
     </div>

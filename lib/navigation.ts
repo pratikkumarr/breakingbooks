@@ -7,10 +7,10 @@ export const primaryNav: NavItem[] = [
   { href: "/about", label: "About" },
 ];
 
-/** "My Library" is reserved for the paid book reader (see PROJECT.md). */
+/** "My Library" lists purchased books (paid orders, checked on the server). */
 export const accountNav: NavItem[] = [
   { href: "/dashboard", label: "My dashboard" },
-  { href: "/dashboard#my-library", label: "My Library", note: "Soon" },
+  { href: "/dashboard#my-library", label: "My Library" },
   { href: "/dashboard/profile", label: "Profile" },
 ];
 

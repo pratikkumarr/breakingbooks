@@ -11,11 +11,12 @@ import { AuthShell, GoogleIcon, OrDivider } from "@/components/AuthShell";
 
 export const metadata: Metadata = { title: "Log in" };
 
-export default async function LoginPage(props: { searchParams: Promise<{ message?: string }> }) {
-  const { message } = await props.searchParams;
+export default async function LoginPage(props: { searchParams: Promise<{ message?: string; next?: string }> }) {
+  const { message, next: nextParam } = await props.searchParams;
+  const next = nextParam && nextParam.startsWith("/") && !nextParam.startsWith("//") && !nextParam.startsWith("/\\") ? nextParam : null;
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (user) redirect("/dashboard");
+  if (user) redirect(next ?? "/dashboard");
 
   const badLogin = Boolean(message?.includes("authenticate"));
   const isError = badLogin || Boolean(message?.toLowerCase().includes("error"));
@@ -32,6 +33,7 @@ export default async function LoginPage(props: { searchParams: Promise<{ message
       </form>
       <OrDivider />
       <form action={login} className="flex flex-col gap-5">
+        {next && <input type="hidden" name="next" value={next} />}
         <Input id="email" name="email" type="email" label="Email" autoComplete="email" inputMode="email" placeholder="you@example.com" required />
         <PasswordInput
           id="password" name="password" label="Password" autoComplete="current-password" required

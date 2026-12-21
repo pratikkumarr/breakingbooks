@@ -2,11 +2,12 @@ import { legalName } from "@/lib/people";
 
 /**
  * Books shown on /books. Sold online as a PDF only (no printed edition).
- * Payments are NOT implemented yet: the "Buy PDF" button
- * leads to /books/[slug]/buy, which explains that payments open soon.
+ * Checkout: /books/[slug]/buy (Razorpay, see lib/razorpay.ts and app/books/actions.ts).
  *
  * Paid content rule: the full book PDF must never be placed in /public or in the
- * repository. Only the free preview PDF lives in /public/books.
+ * repository. It lives in the PRIVATE Supabase bucket "book-files" and is served by
+ * /api/books/[slug]/download only after a server-side check of a paid order.
+ * Only the free preview PDF lives in /public/books.
  */
 export type Book = {
   slug: string;
@@ -35,6 +36,10 @@ export type Book = {
   pdfOffer: { price: number; regularPrice: number | null; limit: number; note: string };
   /** Course on this site that the book matches. */
   courseSlug: string | null;
+  /** Path of the full PDF inside the private "book-files" bucket. */
+  pdfFile: string;
+  /** File name buyers see when they download. */
+  downloadName: string;
   /** Reserved for the paid online reader. */
   readerSlug: string | null;
 };
@@ -71,6 +76,8 @@ export const books: Book[] = [
     pages: 144,
     pdfOffer: { price: 99, regularPrice: null, limit: 100, note: "Launch price for the first 100 buyers" },
     courseSlug: "it-402-class-10-2026-27",
+    pdfFile: "it-402-class-10-2026-27.pdf",
+    downloadName: "Breaking Books IT 402 Class 10 Question Bank (2026-27).pdf",
     readerSlug: null,
   },
 ];

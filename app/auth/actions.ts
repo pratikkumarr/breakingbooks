@@ -10,11 +10,18 @@ const getOrigin = () => {
   return url.trim().replace(/\/+$/, '');
 };
 
+/** Only same-site paths like "/books/x/buy" are allowed as a return address after login. */
+function safeNext(value: FormDataEntryValue | null) {
+  const next = typeof value === "string" ? value : "";
+  return next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : null;
+}
+
 export async function login(formData: FormData) {
   const supabase = await createClient();
 
   const email = formData.get("email") as string;
   const password = formData.get("password") as string;
+  const next = safeNext(formData.get("next"));
 
   const { error } = await supabase.auth.signInWithPassword({
     email,
@@ -22,10 +29,12 @@ export async function login(formData: FormData) {
   });
 
   if (error) {
-    return redirect("/login?message=Could not authenticate user");
+    const back = next ? `&next=${encodeURIComponent(next)}` : "";
+    return redirect(`/login?message=Could not authenticate user${back}`);
   }
 
   revalidatePath("/", "layout");
+  if (next) redirect(`${next}${next.includes("?") ? "&" : "?"}login=success`);
   redirect("/?login=success");
 }
 

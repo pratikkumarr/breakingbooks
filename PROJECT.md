@@ -43,8 +43,18 @@ Tokens live in `app/globals.css` (`:root` + `@theme inline`). Never hard-code co
 - Book promotion (`components/BookSpotlight.tsx`): `BookRibbon` is the marigold strip at the top of the home page; `BookSpotlight` is the large feature right after the home hero (`size="hero"`) and in compact form (`size="compact"`) above the results on `/courses`, above the quiz list on `/practice` and above "My courses" on `/dashboard`. Both read `books[0]` from `lib/books.ts`.
 - Promo copy lives in `lib/books.ts` (`shortName`, `tagline`, `badge`, `hooks`). Keep it aspirational ("Aim for 100/100"); never promise a guaranteed score, which would be misleading under consumer law and would contradict the Educational Disclaimer.
 - `/books` reads `lib/books.ts`. Free preview PDF: `public/books/it-402-class-10-preview.pdf`, built by `scripts/build_book_preview.py` (cover image, pp. i–iv, 1–2, Sample Paper 4 pp. 122–123, p. 131, p. 79).
-- The book is sold online only, as a PDF. There is no printed or Amazon edition. PDF offer: ₹99, launch price for the first 100 buyers. "Buy now" goes to `/books/[slug]/buy`, which says payments are opening soon. **Payments are not built yet.**
-- Paid content rule: the full book PDF must never be in `/public` or the repo. Deliver it only from server code after verifying payment, for example from a private Supabase bucket via a signed URL. Reserved hooks: `Book.readerSlug`, `/dashboard#my-library`, and the "My Library" entry in `lib/navigation.ts`.
+- The book is sold online only, as a PDF. There is no printed or Amazon edition. PDF offer: ₹99, launch price for the first 100 paid orders (`pdfOffer.limit`). After that the price is `pdfOffer.regularPrice`; while that is `null` the buy page says the offer has ended.
+- **Payments: Razorpay** (Orders API + Standard Checkout, no npm package).
+  - `lib/razorpay.ts` (server only): create/fetch order, payment and webhook signature checks.
+  - `lib/orders.ts` (server only): service-role client, `getOfferState` (price from paid-order count), `markOrderPaid` (idempotent, checks amount), `getOwnedBookSlugs`.
+  - `app/books/actions.ts`: `startCheckout` (login required; price decided on the server; inserts a `created` row) and `confirmPayment` (signature check, then re-reads the order from Razorpay and marks it paid only if Razorpay says `paid`).
+  - `app/api/razorpay/webhook/route.ts`: `order.paid` and `payment.failed`, signature-checked on the raw body. Covers buyers who close the tab.
+  - `app/api/books/[slug]/download/route.ts`: checks a paid order with the user's RLS client, then redirects to a 60-second signed URL from the private `book-files` bucket (`Book.pdfFile`).
+  - Table `book_orders` (migration `20261222_book_orders.sql`): users can only read their own rows; all writes use the service role.
+  - Env vars: `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, plus the existing `SUPABASE_SERVICE_ROLE_KEY`. Without them the buy page shows "Payments opening soon".
+  - Password login accepts a safe same-site `next` path so buyers return to checkout. Google login still returns to the home page.
+- Paid content rule: the full book PDF must never be in `/public` or the repo. It lives only in the private `book-files` bucket. `Book.readerSlug` stays reserved for a future online reader.
+- `/refunds` is the refund, cancellation and delivery policy (Razorpay requires one). Its time limits are the owner's business decisions.
 
 ## Images (WebP only, no Vercel optimisation)
 - `next.config.ts` keeps `images: { unoptimized: true }`. Every image the site shows is WebP: `logo-96.webp` (header), `logo-512.webp` (structured data), `icon-192.webp` (favicon), book cover, campaign banner, notes figures, and YouTube thumbnails from `i.ytimg.com/vi_webp/<id>/hqdefault.webp`.

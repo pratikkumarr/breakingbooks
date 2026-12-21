@@ -97,3 +97,9 @@ The HTML `download` attribute is silently ignored by browsers for cross-origin U
 ## 2026-12-21 — Course thumbnails converted to WebP (live data change, approved)
 - Ran `scripts/convert-thumbnails-to-webp.mjs --apply`. All 7 course thumbnails now point to WebP copies in the `course-thumbnails` bucket: 44.4 MB → 0.8 MB in total.
 - The original PNGs are still in storage. To revert, run `supabase/undo/20261221_thumbnails_back_to_png.sql`.
+
+## 2026-12-22 — Razorpay payments for the book PDF (branch `payments`)
+- Checkout at `/books/[slug]/buy`: log in, pay ₹99 in the Razorpay popup, PDF available at once on the page and in My Library on the dashboard.
+- Server-side price, signature verification, order re-check with Razorpay, webhook backup, private-bucket download with 60-second signed links.
+- New `/refunds` policy page, linked from the footer, terms and checkout.
+- To go live: run `supabase/migrations/20261222_book_orders.sql`, upload the full PDF to the private `book-files` bucket as `it-402-class-10-2026-27.pdf`, set the Razorpay env vars locally and in Vercel, add the webhook in Razorpay.

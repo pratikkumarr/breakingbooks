@@ -6,7 +6,7 @@ export const revalidate = 300;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false } });
-  const pages = ["", "/courses", "/practice", "/books", "/about", "/contact", "/privacy", "/terms", "/disclaimer", "/privacy-settings"];
+  const pages = ["", "/courses", "/practice", "/books", "/about", "/contact", "/privacy", "/terms", "/refunds", "/disclaimer", "/privacy-settings"];
   const { data: courses, error } = await supabase.from("courses").select("id, slug, lessons!inner(id)").eq("published", true);
   if (error) console.error("Sitemap: could not load courses:", error.code);
 

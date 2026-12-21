@@ -30,7 +30,7 @@ export default function TermsPage() {
       </section>
       <section>
         <h2>Books and digital purchases</h2>
-        <p>Prices and offers for books and PDFs are shown on the <Link href="/books">Books page</Link> and may change. Launch offers apply only while stated. Purchased PDFs are for the buyer&apos;s personal use. Payment, delivery and refund terms will be shown at checkout when online payments open.</p>
+        <p>Prices and offers for books and PDFs are shown on the <Link href="/books">Books page</Link> and may change. Launch offers apply only while stated. Purchased PDFs are for the buyer&apos;s personal use and are linked to the buyer&apos;s account. Payments are processed by Razorpay. Delivery, cancellation and refunds are covered by our <Link href="/refunds">Refund, Cancellation and Delivery Policy</Link>.</p>
       </section>
       <section>
         <h2>Third-party links and advertising</h2>

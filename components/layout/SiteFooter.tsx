@@ -5,7 +5,7 @@ import { legalName } from "@/lib/people";
 const columns = [
   { heading: "Study", links: [{ href: "/courses", label: "All courses" }, { href: "/practice", label: "Practice quizzes" }, { href: "/books", label: "Books" }, { href: "/dashboard", label: "My dashboard" }] },
   { heading: "Breaking Books", links: [{ href: "/about", label: "About" }, { href: "/contact", label: "Contact" }] },
-  { heading: "Legal", links: [{ href: "/privacy", label: "Privacy policy" }, { href: "/terms", label: "Terms of use" }, { href: "/disclaimer", label: "Disclaimer" }, { href: "/privacy-settings", label: "Privacy settings" }] },
+  { heading: "Legal", links: [{ href: "/privacy", label: "Privacy policy" }, { href: "/terms", label: "Terms of use" }, { href: "/refunds", label: "Refunds and delivery" }, { href: "/disclaimer", label: "Disclaimer" }, { href: "/privacy-settings", label: "Privacy settings" }] },
 ];
 
 export function SiteFooter() {
