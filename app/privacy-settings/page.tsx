@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import AnalyticsPreferences from "@/components/AnalyticsPreferences";
-import TrustPage, { trustLink } from "@/components/TrustPage";
+import TrustPage from "@/components/TrustPage";
 
 export const metadata: Metadata = {
   title: "Privacy Settings",
@@ -11,10 +11,10 @@ export const metadata: Metadata = {
 
 export default function PrivacySettingsPage() {
   return (
-    <TrustPage title="Privacy Settings">
+    <TrustPage eyebrow="Your choices" title="Privacy Settings">
       <section>
         <h2>Essential storage</h2>
-        <p>Sign-in and account features use essential cookies. Your browser stores any choice you make on this page.</p>
+        <p>Sign-in uses essential cookies. Your browser also remembers recently opened units and flashcards you know, on this device only.</p>
       </section>
       <section>
         <h2>Optional Vercel Web Analytics</h2>
@@ -27,7 +27,7 @@ export default function PrivacySettingsPage() {
       </section>
       <section>
         <h2>Advertising</h2>
-        <p>Website advertising is currently off. See our <Link className={trustLink} href="/privacy">Privacy Policy</Link> for information about providers and choices.</p>
+        <p>If ads are shown, visitors in regions that require it can review and change ad consent through Google&apos;s consent message. See our <Link href="/privacy">Privacy Policy</Link> for details.</p>
       </section>
     </TrustPage>
   );

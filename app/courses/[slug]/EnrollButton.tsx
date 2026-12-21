@@ -1,53 +1,37 @@
 "use client";
 
 import { useFormStatus } from "react-dom";
-import { useState, useEffect, useRef } from "react";
-import { Loader2, Check } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Check, Loader2 } from "lucide-react";
 import { Toast } from "@/components/ui/toast";
+import { buttonStyles } from "@/components/ui/button-styles";
 
 export function EnrollButton({ isEnrolled }: { isEnrolled: boolean }) {
   const { pending } = useFormStatus();
-  const [showToast, setShowToast] = useState(false);
-  const prevIsEnrolled = useRef(isEnrolled);
-
+  const [toast, setToast] = useState(false);
+  const prev = useRef(isEnrolled);
   useEffect(() => {
-    if (!prevIsEnrolled.current && isEnrolled) {
-      setShowToast(true);
-      const timer = setTimeout(() => setShowToast(false), 5100);
-      return () => clearTimeout(timer);
+    if (!prev.current && isEnrolled) {
+      setToast(true);
+      const t = setTimeout(() => setToast(false), 5100);
+      return () => clearTimeout(t);
     }
-    prevIsEnrolled.current = isEnrolled;
+    prev.current = isEnrolled;
   }, [isEnrolled]);
 
   if (isEnrolled) {
     return (
       <>
-        {showToast && <Toast message="You're enrolled! Start learning." />}
-        <button
-          disabled
-          type="button"
-          className="inline-flex items-center justify-center rounded-md border border-border bg-surface px-4 py-2 text-sm font-medium text-muted cursor-default opacity-75"
-        >
-          Enrolled ✓
-        </button>
+        {toast && <Toast message="You're enrolled! Your progress will be saved." />}
+        <p className="inline-flex min-h-12 items-center gap-2 rounded-full bg-success-soft px-5 font-semibold text-success">
+          <Check aria-hidden="true" className="h-5 w-5" /> Enrolled
+        </p>
       </>
     );
   }
-
   return (
-    <button
-      type="submit"
-      disabled={pending}
-      className="inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 transition-colors duration-200 cursor-pointer bg-accent text-background hover:opacity-90 min-w-[140px]"
-    >
-      {pending ? (
-        <>
-          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-          Enrolling...
-        </>
-      ) : (
-        "Enroll in Course"
-      )}
+    <button type="submit" disabled={pending} aria-busy={pending || undefined} className={buttonStyles({ variant: "secondary", size: "lg", className: "w-full sm:w-auto" })}>
+      {pending ? <><Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" /> Enrolling...</> : "Enrol free"}
     </button>
   );
 }

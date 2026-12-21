@@ -6,12 +6,58 @@
 - Tailwind CSS, deployed on Vercel
 - Resend for transactional email
 
-## Design system (do not deviate without explicit request)
-- Dark theme: background `#0A0A0F`, surface `#15171C`, border `#DEDCD0`-equivalent dark variant
-- Accent: sage green (~`#8FA377`) — NOT amber, NOT the logo's literal dark green (too low-contrast on dark bg)
-- Font: Inter
-- Motion: ONLY simple 150-200ms hover/focus transitions, plus a few named exceptions (progress bar fill animation, staggered lesson list fade-in, page fade via template.tsx). NO glassmorphism, NO glow, NO gradients, NO bounce/elastic easing, NO scroll-triggered reveals.
-- 3-tier button hierarchy: primary (filled accent), secondary (outlined), tertiary (text/ghost)
+## Design system: "warm and lively" (rebuild, December 2026)
+Tokens live in `app/globals.css` (`:root` + `@theme inline`). Never hard-code colours in components.
+
+| Token (Tailwind) | Value | Use |
+|---|---|---|
+| `cream` | `#FBF6EC` | Page background |
+| `surface` | `#FFFFFF` | Cards |
+| `mint` / `sand` | `#E4F1E6` / `#F4ECDD` | Soft panels / placeholders |
+| `ink` / `muted` | `#1D2B21` / `#5A6357` | Text (13.7:1) / secondary text (5.8:1) |
+| `line` / `line-strong` | `#E6DCCB` / `#8C8574` | Borders / input borders (3.7:1) |
+| `brand` / `brand-deep` | `#2D6A43` / `#1E4A2F` | Logo green: buttons, links / hover, dark bands |
+| `marigold` (+ `-soft`, `-ink`) | `#F5B83D` | Warm highlight fills. Never used as text on cream. |
+| `coral` (+ `-soft`) | `#B4432A` | Errors, wrong answers |
+
+- Fonts: **Fraunces** (headings, `font-display`, soft optical axis) and **Atkinson Hyperlegible Next** (body), via `next/font/google`.
+- Shapes: rounded cards (`rounded-2xl`/`rounded-3xl`) with `shadow-[var(--shadow-card)]`, pill buttons (`buttonStyles()` in `components/ui/button-styles.ts`: primary, secondary, ghost, warm, danger). Tap targets are at least 44px.
+- Motion: short hover lifts, a quiz-result "pop", the flashcard flip and a reading-progress bar. All are switched off by the global `prefers-reduced-motion` rule.
+- Illustrations: original inline SVGs in `components/Illustrations.tsx`.
+- Global element styles sit in `@layer base`, so utilities can override them.
+
+## Architecture (rebuild)
+- Kept from before (back-end): `utils/supabase/*`, `middleware.ts`, `app/auth/*` (actions, callback, confirm), `app/api/pdf-download`, server actions (`app/courses/actions.ts`, `app/contact/actions.ts`, `app/dashboard/profile/actions.ts`, `app/admin/users/actions.ts`, `app/actions/youtube.ts`), `lib/campaigns.ts`, `lib/privacy-preferences.ts`, `lib/lesson-resources.ts`, `components/ads/AdSense.tsx`, `components/OptionalAnalytics.tsx`.
+- Everything else (all pages and components) was rewritten. URLs are unchanged, plus new ones: `/practice`, `/books`, `/books/[slug]/buy`, `/courses/[slug]/lessons/[id]/quiz`, `/courses/[slug]/lessons/[id]/flashcards`.
+- A **lesson** is shown to students as a "unit". The unit page has a video (or "Video coming soon" when `youtube_url` is empty), notes, downloads, mark-complete and previous/next.
+- Notes and quizzes are stored in Supabase and edited in the admin panel: **Admin → Courses → course → unit → tabs Video & PDFs / Notes / Quiz**.
+
+## Study content (notes + quizzes)
+- Tables (migration `supabase/migrations/20261221_study_content.sql`): `lesson_notes` (one body per lesson), `quiz_questions` (`kind` = `mcq` or `ar`, `options text[]`, `correct_index`, optional `topic` and `explanation`), `quiz_attempts` (a student's scores). RLS: public read when the course is published; only admins write; students insert and read their own attempts. Helpers `is_admin()` and `lesson_is_public()` are SECURITY DEFINER functions.
+- Pages work without the migration: notes and quizzes are simply hidden.
+- **Notes format** (parser in `lib/notes.ts`, renderer in `components/notes/NotesRenderer.tsx`): `# Chapter`, `## Section`, `### Small heading`, `- point`, `- **Term**: meaning` (also becomes a flashcard), `1. step`, `| table | row |` (first row is the header), `![Caption](url)`, `~code line`, `> **Exam tip**: text`, and inline `**bold**`, `*italic*`, `` `code` ``.
+- **Quiz bulk paste** (`lib/quiz.ts`): blocks of `Q:` plus `a) b) c) d)` with `*` after the correct option (optional `Explanation:` / `Topic:` lines), or book format `Q: question ;; correct ;; wrong ;; wrong ;; wrong` and `AR: assertion ;; reason ;; a|b|c|d`.
+- IT 402 (Class 10, 2026-27) content comes from the book source: `scripts/build_it402_seed.py` writes `supabase/seed/it402_class10_2026_27.sql` and `public/notes/it-402/*.webp`. Only notes, MCQs and assertion-reason questions are published. Written-answer questions and sample papers stay in the book.
+
+## Books and payments
+- Book promotion (`components/BookSpotlight.tsx`): `BookRibbon` is the marigold strip at the top of the home page; `BookSpotlight` is the large feature right after the home hero (`size="hero"`) and in compact form (`size="compact"`) above the results on `/courses`, above the quiz list on `/practice` and above "My courses" on `/dashboard`. Both read `books[0]` from `lib/books.ts`.
+- Promo copy lives in `lib/books.ts` (`shortName`, `tagline`, `badge`, `hooks`). Keep it aspirational ("Aim for 100/100"); never promise a guaranteed score, which would be misleading under consumer law and would contradict the Educational Disclaimer.
+- `/books` reads `lib/books.ts`. Free preview PDF: `public/books/it-402-class-10-preview.pdf`, built by `scripts/build_book_preview.py` (cover image, pp. i–iv, 1–2, Sample Paper 4 pp. 122–123, p. 131, p. 79).
+- The book is sold online only, as a PDF. There is no printed or Amazon edition. PDF offer: ₹99, launch price for the first 100 buyers. "Buy now" goes to `/books/[slug]/buy`, which says payments are opening soon. **Payments are not built yet.**
+- Paid content rule: the full book PDF must never be in `/public` or the repo. Deliver it only from server code after verifying payment, for example from a private Supabase bucket via a signed URL. Reserved hooks: `Book.readerSlug`, `/dashboard#my-library`, and the "My Library" entry in `lib/navigation.ts`.
+
+## Images (WebP only, no Vercel optimisation)
+- `next.config.ts` keeps `images: { unoptimized: true }`. Every image the site shows is WebP: `logo-96.webp` (header), `logo-512.webp` (structured data), `icon-192.webp` (favicon), book cover, campaign banner, notes figures, and YouTube thumbnails from `i.ytimg.com/vi_webp/<id>/hqdefault.webp`.
+- Only two small PNGs remain, on purpose: `apple-touch-icon.png` (iOS needs PNG) and `share-image.png` (link previews in WhatsApp and Facebook don't reliably support WebP). The old 318 KB `Logo.png` was removed.
+- Admin uploads go through `lib/to-webp.ts`: images are converted to WebP (max 1600px wide) in the browser before reaching Supabase Storage.
+- Older course thumbnails in Supabase were large PNGs. `scripts/convert-thumbnails-to-webp.mjs` converts them: a dry run by default, `--apply` to upload WebP copies and update `courses.thumbnail_url`. Originals are kept so the change can be undone.
+
+## AdSense
+- Ads can only render on unit pages (`/courses/*/lessons/*`), inside the notes after chapters 1 and 3 (`components/ads/AdSlot.tsx`). Never on auth, dashboard, admin, quiz or flashcard pages.
+- Ads stay OFF until Vercel Production has `NEXT_PUBLIC_ADSENSE_ENABLED=true`, `NEXT_PUBLIC_ADSENSE_CMP_ENABLED=true` (after turning on Google's consent message in AdSense → Privacy & messaging) and `NEXT_PUBLIC_ADSENSE_SLOT_NOTES=<ad unit id>`. Requests are tagged for a teen audience.
+
+## Names
+- `lib/people.ts`: `legalName = "Pratik Kumar"` for official uses (book author, copyright, legal pages, invoices); `teacherName = "Pratik Attri"` for the teaching persona.
 
 ## Core product decisions
 - ALL course/lesson content (browsing, videos, PDFs) is public — no login required to view.
@@ -30,7 +76,7 @@
 - RLS: courses/lessons publicly readable if published=true; enrollments/progress/contact scoped to own user_id; admin role required for course/lesson writes (checked via profiles.role = 'admin')
 
 ## Known gotchas (from painful debugging — don't repeat)
-- Middleware must NOT import the full Supabase client (`createServerClient` from `@supabase/ssr`) — causes `__dirname is not defined` on Edge runtime due to `@supabase/realtime-js`. Middleware only does a lightweight cookie-existence check (`sb-*-auth-token` cookie name pattern). Real auth/role checks happen in page-level server components.
+- Middleware: the current `middleware.ts` uses `createServerClient` from `@supabase/ssr` to refresh the session cookie on each request and to redirect `/dashboard` and `/admin` (logged out) and `/login` and `/signup` (logged in). This works in production. An earlier version hit `__dirname is not defined` on the Edge runtime. If that returns, fall back to a cookie-existence check (`sb-*-auth-token`), accepting that it loses the session refresh. Real auth and role checks always happen in server components.
 - Env vars must be added to BOTH `.env.local` (local) AND Vercel dashboard (Production, at minimum) — local env never syncs to Vercel automatically.
 - `SUPABASE_SERVICE_ROLE_KEY` — server-only, NEVER prefix with NEXT_PUBLIC_, bypasses all RLS.
 - If Vercel deployment shows stale/wrong behavior that doesn't match local despite correct code: try a full project delete + reimport before extensive debugging — build cache issues have occurred.
@@ -42,13 +88,15 @@
 
 ## Content policy
 - No "edtech" as a term anywhere in copy.
-- Homepage hero: "Welcome to [white]" / "Breaking Books [accent color]"
+- Homepage hero: "Welcome to" (ink) / "Breaking Books" (brand green with a marigold highlight).
+- Never invent prices, reviews, ratings, student counts or testimonials. Unknown values stay as clearly marked placeholders.
 - Name is a Breaking Bad reference — homage in name only, NOT in visual theme (copyright + audience-appropriateness concerns, deliberately decided against a full reskin).
 
 ## TODO before enabling AdSense:
 update /privacy cookies section to accurately describe ad-related cookies/tracking, add a cookie consent banner if required for your audience/region, review AdSense's policies on sites primarily used by minors (CBSE Class 9-12 students — Google has specific requirements around ads on child-directed or mixed-audience content, must be reviewed before enabling).
 
 ## Promotional Book Campaign System
+- The campaign is now switched off (`enabled: false`), because its banner artwork advertises the Amazon printed edition, which is no longer sold. Course and unit sidebars show the "Get the PDF" card (`components/BookPromoCard.tsx`) instead. To run a new campaign, add new artwork and set `enabled: true`.
 - **Centralised config & eligibility**: `lib/campaigns.ts` (`itBookCampaign`) controls global toggle (`enabled`), artwork (`image`, `imageWidth`, `imageHeight`), launch state (`status`: `'coming-soon' | 'available'`), Amazon product URL (`amazonUrl`), and per-placement toggles (`placements`: `homepage`, `coursePages`, `lessonPages`).
 - **Component**: `components/BookLaunchBanner.tsx` (Server Component using `next/image` with `unoptimized` serving pre-optimised `/it-book-banner.webp` at intrinsic `1672x941` aspect ratio, priority loading on homepage, lazy loading on course/lesson pages, and external link activation only when `status === 'available'` and `amazonUrl` is a valid non-homepage HTTPS Amazon URL). Lesson pages render it directly below the Resources card in the lesson sidebar.
 - **Image optimisation strategy**: `next.config.ts` sets `images: { unoptimized: true }` alongside pre-optimised static WebP assets (`it-book-banner.webp`, `homepage-banner.webp`), eliminating reliance on Vercel Hobby Image Optimization transformations (5,000/month cap) while preserving remote Supabase/YouTube image compatibility and transparent PNG/SVG assets (`Logo.png`, `*.svg`).

@@ -1,78 +1,42 @@
-import { createClient } from "@/utils/supabase/server";
 import Link from "next/link";
-import { Plus, Edit } from "lucide-react";
-import { DeleteCourseButton } from "./delete-course-button";
+import { Edit, ExternalLink, Plus } from "lucide-react";
+import { createClient } from "@/utils/supabase/server";
+import { DeleteCourseButton } from "@/components/admin/DeleteCourseButton";
+import { Badge } from "@/components/ui/Badge";
+import { buttonStyles } from "@/components/ui/button-styles";
 
 export default async function AdminCoursesPage() {
   const supabase = await createClient();
-  const { data: courses, error } = await supabase
-    .from("courses")
-    .select("*")
-    .order("created_at", { ascending: false });
-
+  const { data: courses } = await supabase.from("courses").select("id, title, slug, class_level, subject, published, featured").order("created_at", { ascending: false });
   return (
-    <div className="space-y-6 max-w-5xl mx-auto">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-[var(--foreground)]">Courses</h1>
-        <Link
-          href="/admin/courses/new"
-          className="flex items-center gap-2 bg-accent text-background px-4 py-2 rounded-md hover:bg-opacity-90 transition-colors duration-200 font-medium"
-        >
-          <Plus size={18} />
-          New Course
-        </Link>
+    <div className="mx-auto w-full max-w-5xl space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-4xl font-semibold">Courses</h1>
+        <Link href="/admin/courses/new" className={buttonStyles({ size: "sm" })}><Plus aria-hidden="true" size={18} /> New course</Link>
       </div>
-
-      <div className="bg-[var(--surface)] border border-[var(--border)] rounded-md overflow-hidden">
-        <table className="w-full text-left border-collapse">
-          <thead>
-            <tr className="border-b border-[var(--border)] bg-[var(--background)]">
-              <th className="p-4 font-medium text-[var(--muted)]">Title</th>
-              <th className="p-4 font-medium text-[var(--muted)]">Status</th>
-              <th className="p-4 font-medium text-[var(--muted)]">Level</th>
-              <th className="p-4 font-medium text-[var(--muted)] text-right">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {(!courses || courses.length === 0) && (
-              <tr>
-                <td colSpan={4} className="p-8 text-center text-[var(--muted)]">
-                  No courses found. Create one to get started.
-                </td>
-              </tr>
+      <ul className="space-y-3">
+        {courses?.length ? courses.map((c) => (
+          <li key={c.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-surface p-4 shadow-[var(--shadow-card)]">
+            <div className="min-w-0 flex-1">
+              <Link href={`/admin/courses/${c.id}`} className="font-semibold text-ink hover:text-brand">{c.title}</Link>
+              <div className="mt-1 flex flex-wrap gap-1.5">
+                <Badge tone={c.published ? "brand" : "warm"}>{c.published ? "Published" : "Draft"}</Badge>
+                {c.featured && <Badge tone="outline">Featured</Badge>}
+                {c.class_level && <Badge tone="outline">Class {c.class_level}</Badge>}
+                {c.subject && <Badge tone="outline">{c.subject}</Badge>}
+                <span className="text-sm text-muted">/{c.slug}</span>
+              </div>
+            </div>
+            <Link href={`/admin/courses/${c.id}`} className={buttonStyles({ variant: "secondary", size: "sm" })}><Edit aria-hidden="true" size={16} /> Edit<span className="sr-only"> {c.title}</span></Link>
+            {c.published && (
+              <Link href={`/courses/${c.slug}`} className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-muted hover:bg-sand hover:text-ink" aria-label={`View ${c.title} on the site`} title="View on site">
+                <ExternalLink size={18} aria-hidden="true" />
+              </Link>
             )}
-            {courses?.map((course) => (
-              <tr key={course.id} className="border-b border-[var(--border)] last:border-0 hover:bg-[var(--background)] transition-colors duration-200">
-                <td className="p-4">
-                  <div className="font-medium text-[var(--foreground)]">{course.title}</div>
-                  <div className="text-sm text-[var(--muted)]">{course.slug}</div>
-                </td>
-                <td className="p-4">
-                  {course.published ? (
-                    <span className="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-green-900/30 text-green-400 border border-green-900/50">
-                      Published
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-yellow-900/30 text-yellow-400 border border-yellow-900/50">
-                      Draft
-                    </span>
-                  )}
-                </td>
-                <td className="p-4 text-[var(--muted)]">{course.class_level || "-"}</td>
-                <td className="p-4 text-right space-x-2">
-                  <Link
-                    href={`/admin/courses/${course.id}`}
-                    className="inline-flex items-center justify-center p-2 rounded-md text-[var(--muted)] hover:text-[var(--accent)] hover:bg-[var(--background)] transition-colors duration-200"
-                  >
-                    <Edit size={18} />
-                  </Link>
-                  <DeleteCourseButton id={course.id} />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            <DeleteCourseButton id={c.id} title={c.title} />
+          </li>
+        )) : <li className="rounded-2xl bg-surface p-10 text-center text-muted">No courses yet.</li>}
+      </ul>
     </div>
   );
 }

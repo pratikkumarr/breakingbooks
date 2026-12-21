@@ -91,7 +91,7 @@ export async function logout() {
 export async function signInWithGoogle() {
   const supabase = await createClient();
 
-  const { data, error } = await supabase.auth.signInWithOAuth({
+  const { data } = await supabase.auth.signInWithOAuth({
     provider: "google",
     options: {
       redirectTo: `${getOrigin()}/auth/callback`,

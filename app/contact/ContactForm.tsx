@@ -4,27 +4,22 @@ import { useActionState } from "react";
 import { submitContactForm } from "./actions";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { Input } from "@/components/ui/input";
+import { Notice } from "@/components/ui/Notice";
+import { fieldStyles, labelStyles } from "@/components/ui/button-styles";
 
 export default function ContactForm({ initialName }: { initialName: string }) {
   const [state, formAction] = useActionState(submitContactForm, { success: false, error: null });
-
   return (
-    <form action={formAction} className="flex flex-col gap-6 rounded-lg border border-border bg-surface p-4 shadow-sm sm:p-8">
-      {state.error && <p role="alert" className="rounded-md border border-red-500/20 p-4 text-sm text-red-500">{state.error}</p>}
-      {state.success && <p role="status" className="text-sm text-foreground">{state.notice ?? "Message sent."}</p>}
-      <Input id="name" name="name" label="Name" defaultValue={initialName} maxLength={120} required />
-      <div className="flex w-full flex-col gap-1.5">
-        <label htmlFor="message" className="text-sm font-medium text-foreground">Message</label>
-        <textarea
-          id="message"
-          name="message"
-          rows={5}
-          maxLength={5000}
-          required
-          className="w-full resize-y rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus-visible:border-accent focus-visible:outline-none"
-        />
+    <form action={formAction} className="flex flex-col gap-5">
+      {state.error && <Notice tone="error">{state.error}</Notice>}
+      {state.success && <Notice tone={state.notice ? "warm" : "success"}>{state.notice ?? "Thank you! Your message has been sent."}</Notice>}
+      <Input id="name" name="name" label="Your name" defaultValue={initialName} maxLength={120} required autoComplete="name" />
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="message" className={labelStyles}>Message<span className="sr-only"> (required)</span></label>
+        <textarea id="message" name="message" rows={6} maxLength={5000} required aria-describedby="message-hint" className={`${fieldStyles} resize-y`} />
+        <p id="message-hint" className="text-sm text-muted">Up to 5,000 characters. We&apos;ll reply to your account email.</p>
       </div>
-      <SubmitButton pendingText="Sending...">Send Message</SubmitButton>
+      <SubmitButton pendingText="Sending..." className="self-start">Send message</SubmitButton>
     </form>
   );
 }

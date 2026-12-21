@@ -1,130 +1,73 @@
-import { createClient } from "@/utils/supabase/server";
-import { createAdminClient } from "@/utils/supabase/admin";
-import { Users, BookOpen, CheckCircle, Activity } from "lucide-react";
 import Link from "next/link";
+import { Activity, BookOpen, CheckCircle, FileText, Sparkles, Users } from "lucide-react";
+import { createAdminClient } from "@/utils/supabase/admin";
+import { Notice } from "@/components/ui/Notice";
 
-export default async function AdminPage() {
-  const adminClient = await createAdminClient();
+type Named = { full_name?: string | null } | { full_name?: string | null }[] | null;
+type Titled = { title?: string | null } | { title?: string | null }[] | null;
+type Recent = { id: string; created_at: string; profiles: Named; courses: Titled };
+const one = <T,>(v: T | T[] | null): T | null => (Array.isArray(v) ? v[0] ?? null : v);
 
-  // Fetch counts in parallel
-  const [
-    { count: totalCourses },
-    { count: publishedCourses },
-    { count: totalUsers },
-    { count: totalEnrollments },
-  ] = await Promise.all([
-    adminClient.from("courses").select("*", { count: "exact", head: true }),
-    adminClient.from("courses").select("*", { count: "exact", head: true }).eq("published", true),
-    adminClient.from("profiles").select("*", { count: "exact", head: true }),
-    adminClient.from("enrollments").select("*", { count: "exact", head: true }),
+export default async function AdminOverview() {
+  const admin = await createAdminClient();
+  const [courses, published, users, enrollments, notes, questions, attempts] = await Promise.all([
+    admin.from("courses").select("*", { count: "exact", head: true }),
+    admin.from("courses").select("*", { count: "exact", head: true }).eq("published", true),
+    admin.from("profiles").select("*", { count: "exact", head: true }),
+    admin.from("enrollments").select("*", { count: "exact", head: true }),
+    admin.from("lesson_notes").select("*", { count: "exact", head: true }),
+    admin.from("quiz_questions").select("*", { count: "exact", head: true }),
+    admin.from("quiz_attempts").select("*", { count: "exact", head: true }),
   ]);
-
-  // Fetch recent enrollments
-  const { data: recentEnrollments } = await adminClient
-    .from("enrollments")
-    .select("id, created_at, profiles(full_name), courses(title)")
-    .order("created_at", { ascending: false })
-    .limit(5);
+  const migrationMissing = Boolean(notes.error || questions.error);
+  const { data: recent } = await admin.from("enrollments").select("id, created_at, profiles(full_name), courses(title)").order("created_at", { ascending: false }).limit(6);
 
   const stats = [
-    {
-      title: "Total Courses",
-      value: totalCourses || 0,
-      icon: <BookOpen className="text-blue-500" size={24} />,
-      bg: "bg-blue-500/10",
-      border: "border-blue-500/20",
-    },
-    {
-      title: "Published Courses",
-      value: publishedCourses || 0,
-      icon: <CheckCircle className="text-green-500" size={24} />,
-      bg: "bg-green-500/10",
-      border: "border-green-500/20",
-    },
-    {
-      title: "Total Users",
-      value: totalUsers || 0,
-      icon: <Users className="text-purple-500" size={24} />,
-      bg: "bg-purple-500/10",
-      border: "border-purple-500/20",
-    },
-    {
-      title: "Total Enrollments",
-      value: totalEnrollments || 0,
-      icon: <Activity className="text-[var(--accent)]" size={24} />,
-      bg: "bg-[var(--accent)]/10",
-      border: "border-[var(--accent)]/20",
-    },
+    { label: "Courses", value: courses.count ?? 0, Icon: BookOpen },
+    { label: "Published", value: published.count ?? 0, Icon: CheckCircle },
+    { label: "Students", value: users.count ?? 0, Icon: Users },
+    { label: "Enrolments", value: enrollments.count ?? 0, Icon: Activity },
+    { label: "Units with notes", value: migrationMissing ? "—" : notes.count ?? 0, Icon: FileText },
+    { label: "Quiz questions", value: migrationMissing ? "—" : questions.count ?? 0, Icon: Sparkles },
+    { label: "Quizzes taken", value: attempts.error ? "—" : attempts.count ?? 0, Icon: Sparkles },
   ];
 
   return (
-    <div className="space-y-8 max-w-5xl mx-auto w-full">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-[var(--foreground)]">Dashboard Overview</h1>
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {stats.map((stat, i) => (
-          <div key={i} className={`p-6 rounded-xl border ${stat.border} ${stat.bg} flex items-center justify-between`}>
-            <div>
-              <p className="text-sm font-medium text-[var(--muted)] mb-1">{stat.title}</p>
-              <h3 className="text-3xl font-bold text-[var(--foreground)]">{stat.value}</h3>
-            </div>
-            <div className="p-3 bg-background/50 rounded-lg">
-              {stat.icon}
-            </div>
+    <div className="mx-auto w-full max-w-5xl space-y-8">
+      <h1 className="text-4xl font-semibold">Overview</h1>
+      {migrationMissing && (
+        <Notice tone="warm">
+          Notes and quizzes are not set up in the database yet. Run <code>supabase/migrations/20261221_study_content.sql</code> in the Supabase SQL editor (see PROJECT.md).
+        </Notice>
+      )}
+      <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {stats.map(({ label, value, Icon }) => (
+          <div key={label} className="rounded-2xl bg-surface p-5 shadow-[var(--shadow-card)]">
+            <dt className="flex items-center gap-2 text-sm font-semibold text-muted"><Icon aria-hidden="true" size={16} className="text-brand" />{label}</dt>
+            <dd className="mt-2 font-display text-3xl font-semibold tabular-nums">{value}</dd>
           </div>
         ))}
-      </div>
-
-      <div className="bg-[var(--surface)] border border-[var(--border)] rounded-xl overflow-hidden mt-8">
-        <div className="p-6 border-b border-[var(--border)]">
-          <h2 className="text-lg font-bold text-[var(--foreground)]">Recent Enrollments</h2>
+      </dl>
+      <section aria-labelledby="recent-title" className="overflow-hidden rounded-2xl bg-surface shadow-[var(--shadow-card)]">
+        <div className="flex items-center justify-between border-b border-line p-5">
+          <h2 id="recent-title" className="text-xl font-semibold">Recent enrolments</h2>
+          <Link href="/admin/users" className="text-sm font-semibold text-brand hover:underline">Manage users</Link>
         </div>
-        <table className="w-full text-left border-collapse">
-          <thead>
-            <tr className="border-b border-[var(--border)] bg-[var(--background)]">
-              <th className="p-4 font-medium text-[var(--muted)] text-sm">User</th>
-              <th className="p-4 font-medium text-[var(--muted)] text-sm">Course</th>
-              <th className="p-4 font-medium text-[var(--muted)] text-sm text-right">Date</th>
-            </tr>
-          </thead>
-          <tbody>
-            {(!recentEnrollments || recentEnrollments.length === 0) ? (
-              <tr>
-                <td colSpan={3} className="p-8 text-center text-[var(--muted)]">
-                  No recent enrollments found.
-                </td>
-              </tr>
-            ) : (
-              recentEnrollments.map((enrollment: any) => (
-                <tr key={enrollment.id} className="border-b border-[var(--border)] last:border-0 hover:bg-[var(--background)] transition-colors duration-200">
-                  <td className="p-4 font-medium text-[var(--foreground)]">
-                    {Array.isArray(enrollment.profiles) ? enrollment.profiles[0]?.full_name : enrollment.profiles?.full_name || "Unknown User"}
-                  </td>
-                  <td className="p-4 text-[var(--muted)]">
-                    {Array.isArray(enrollment.courses) ? enrollment.courses[0]?.title : enrollment.courses?.title || "Unknown Course"}
-                  </td>
-                  <td className="p-4 text-right text-sm text-[var(--muted)] whitespace-nowrap">
-                    {new Date(enrollment.created_at).toLocaleDateString(undefined, {
-                      year: 'numeric',
-                      month: 'short',
-                      day: 'numeric'
-                    })}
-                  </td>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[520px] text-left">
+            <thead><tr className="bg-sand"><th scope="col" className="p-4 text-sm font-semibold text-muted">Student</th><th scope="col" className="p-4 text-sm font-semibold text-muted">Course</th><th scope="col" className="p-4 text-right text-sm font-semibold text-muted">Date</th></tr></thead>
+            <tbody>
+              {(recent as unknown as Recent[] | null)?.length ? (recent as unknown as Recent[]).map((r) => (
+                <tr key={r.id} className="border-t border-line">
+                  <td className="p-4 font-semibold">{one(r.profiles)?.full_name || "Unknown"}</td>
+                  <td className="p-4 text-muted">{one(r.courses)?.title || "Unknown"}</td>
+                  <td className="whitespace-nowrap p-4 text-right text-sm text-muted">{new Date(r.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</td>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-        {recentEnrollments && recentEnrollments.length > 0 && (
-          <div className="p-4 border-t border-[var(--border)] bg-[var(--background)] text-center">
-            <Link href="/admin/users" className="text-sm text-[var(--accent)] hover:underline font-medium">
-              Manage Users &rarr;
-            </Link>
-          </div>
-        )}
-      </div>
+              )) : <tr><td colSpan={3} className="p-8 text-center text-muted">No enrolments yet.</td></tr>}
+            </tbody>
+          </table>
+        </div>
+      </section>
     </div>
   );
 }

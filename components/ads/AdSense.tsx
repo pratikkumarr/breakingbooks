@@ -3,7 +3,7 @@
 import Script from "next/script";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { adsenseClient, adsenseScriptUrl, approvedAdPaths } from "@/lib/adsense";
+import { adsenseClient, adsenseScriptUrl, isApprovedAdPath } from "@/lib/adsense";
 
 type Placement = {
   pathname: string;
@@ -28,7 +28,7 @@ export default function AdSense({
     process.env.NODE_ENV !== "production" ||
     process.env.NEXT_PUBLIC_VERCEL_ENV !== "production" ||
     process.env.NEXT_PUBLIC_ADSENSE_ENABLED !== "true" ||
-    !approvedAdPaths.has(placement.pathname) ||
+    !isApprovedAdPath(placement.pathname) ||
     currentPath !== placement.pathname ||
     !/^[0-9]+$/.test(placement.slotId) ||
     !advertisingConsent ||
@@ -80,6 +80,7 @@ function AdUnit({ pathname, slotId, ageTreatment }: Placement) {
         onError={() => setFailed(true)}
       />
       <div className="my-10 min-h-[250px] w-full">
+        <p className="mb-1 text-center text-xs uppercase tracking-[0.14em] text-muted">Advertisement</p>
         {!failed && (
           <ins
             ref={ref}

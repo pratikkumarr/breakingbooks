@@ -51,3 +51,22 @@ AI Tool must add every change in this file
   - `app/courses/[slug]/lessons/[lessonId]/page.tsx` — Moved `BookLaunchBanner` directly below the Resources card in the lesson sidebar column.
   - `app/page.tsx` — Migrated ambient background from `/homepage-banner.png` (2.28 MB) to `/homepage-banner.webp` (188 KB) and removed `quality={50}`.
   - `next.config.ts` — Enabled `images: { unoptimized: true }` globally to eliminate Vercel runtime image transformation quota usage across local and remote (`*.supabase.co`, `i.ytimg.com`) images.
+
+## Date: 2026-12-21
+
+### Full rebuild (branch `rebuild`, not merged or deployed)
+- The earlier light "textbook" redesign is kept in `git stash` ("redesign (light textbook) work, pre-rebuild"). The `rebuild` branch starts from `main`.
+- Deleted every page and component and rewrote them with a "warm and lively" design system (Fraunces + Atkinson Hyperlegible, logo green + marigold).
+- Added DB-backed notes and quizzes (migration + seed SQL for the user to run), admin editors for them, quiz runner, flashcards, practice hub, Books page with a free preview PDF and ₹99 offer (no payments), dashboard quiz stats, sitemap entries for unit and quiz pages, and AdSense in-content slots gated by env vars.
+- Back-end files were kept unchanged, apart from removing unused variables flagged by lint.
+- `lib/campaigns.ts`: homepage placement set to `false` (the home page has its own book section).
+
+### WebP-only images (2026-12-21)
+- Replaced `Logo.png` uses with `icon-192.webp`, `logo-512.webp` and `logo-96.webp`. Kept `apple-touch-icon.png` and `share-image.png` for iOS and link-preview compatibility.
+- YouTube thumbnails now use `vi_webp/.../hqdefault.webp` (checked: all 11 lesson videos return 200).
+- Admin image uploads are converted to WebP client-side (`lib/to-webp.ts`).
+- Added `scripts/convert-thumbnails-to-webp.mjs` for the Supabase course thumbnails (dry run: 44.4 MB → 0.8 MB).
+
+### Dashboard tiles + online-only book (2026-12-21)
+- Dashboard course tiles are now a single link, so the whole tile opens the course.
+- Removed the Amazon printed-edition option: `lib/books.ts` (amazon fields), `/books` offer box and the Terms wording. Turned off `itBookCampaign`, since its artwork says "Launching soon on Amazon".

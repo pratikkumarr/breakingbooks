@@ -34,7 +34,7 @@ const nextConfig: NextConfig = {
       {
         protocol: "https",
         hostname: "i.ytimg.com",
-        pathname: "/vi/*/hqdefault.jpg",
+        pathname: "/vi_webp/*/hqdefault.webp",
       },
     ],
   },

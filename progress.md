@@ -72,3 +72,28 @@ The HTML `download` attribute is silently ignored by browsers for cross-origin U
 ### Classification & Zero-Extra-Query Notes
 - Supabase `courses` stores `class_level` (e.g. `"10"`) and `subject` (e.g. `"IT"` or `"AI"`) without a dedicated `subject_code` column. Eligibility matches `class_level === 10` and `subject` matching `"IT"`, `"Information Technology"`, or `"402"` while rejecting conflicting codes (`417`, `802`, `843`) and other subjects.
 - Both course and lesson pages reuse their existing `courses` query, adding zero extra database queries and requiring no schema changes.
+
+---
+
+## 2026-12-21 — Full rebuild ("warm and lively") — branch `rebuild`
+
+### What changed
+- All pages and components were rewritten. The back end, URLs and data are unchanged (see PROJECT.md → Architecture).
+- New study experience: each unit page has video or "Video coming soon", notes with a contents list and reading progress, downloads, a quiz (instant feedback, score, retry wrong answers, review), flashcards built from the notes' key terms, mark complete and previous/next.
+- New pages: `/practice` (all quizzes), `/books` (free preview PDF, ₹99 PDF launch offer), `/books/[slug]/buy` (payments coming soon).
+- Dashboard: stats, continue card, course progress rings, recent quiz scores, My Library placeholder.
+- Admin: course and unit management with reordering; unit editor with Video & PDFs, Notes (toolbar, format guide, image upload, live preview) and Quiz (form editor, MCQ and assertion-reason, bulk paste).
+- AdSense-ready in-content ad slots on notes pages (off until env vars are set). Privacy Policy and Terms updated for quiz scores, local storage, ads and book purchases.
+
+### Database (NOT run automatically — run in the Supabase SQL editor, in order)
+1. `supabase/migrations/20261221_study_content.sql`: three new tables plus RLS. Additive only.
+2. `supabase/seed/it402_class10_2026_27.sql`: course `it-402-class-10-2026-27` gets 9 units (the existing Unit 1 plus 8 new ones without video), about 112k characters of notes and 480 quiz questions (356 MCQ + 124 assertion-reason). The existing Sample Paper lesson moves to the end.
+
+### Files
+- Book preview: `public/books/it-402-class-10-preview.pdf` (11 pages) and `public/books/it-402-class-10-cover.webp`.
+- Figures: `public/notes/it-402/*.webp` (14).
+- Scripts: `scripts/build_it402_seed.py`, `scripts/build_book_preview.py`.
+
+## 2026-12-21 — Course thumbnails converted to WebP (live data change, approved)
+- Ran `scripts/convert-thumbnails-to-webp.mjs --apply`. All 7 course thumbnails now point to WebP copies in the `course-thumbnails` bucket: 44.4 MB → 0.8 MB in total.
+- The original PNGs are still in storage. To revert, run `supabase/undo/20261221_thumbnails_back_to_png.sql`.

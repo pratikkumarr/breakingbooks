@@ -10,7 +10,7 @@ export async function fetchYoutubeVideoDuration(url: string) {
       } else if (urlObj.hostname.includes("youtube.com")) {
         videoId = urlObj.searchParams.get("v") || "";
       }
-    } catch (e) {
+    } catch {
       return { error: "Invalid YouTube URL format" };
     }
 
@@ -53,7 +53,7 @@ export async function fetchYoutubeVideoDuration(url: string) {
     const totalMinutes = Math.round((hours * 60) + minutes + (seconds / 60));
 
     return { duration: totalMinutes };
-  } catch (error) {
+  } catch {
     return { error: "Failed to fetch duration" };
   }
 }

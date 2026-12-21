@@ -32,7 +32,8 @@ export interface BookCampaignConfig {
  * - Launch on Amazon: set `status: "available"` and `amazonUrl: "https://www.amazon.in/dp/..."`
  */
 export const itBookCampaign: BookCampaignConfig = {
-  enabled: true,
+  // Off: the banner artwork advertises the Amazon printed edition, which is no longer sold.
+  enabled: false,
   image: "/it-book-banner.webp",
   imageWidth: 1672,
   imageHeight: 941,
@@ -44,7 +45,8 @@ export const itBookCampaign: BookCampaignConfig = {
   status: "coming-soon",
   amazonUrl: null,
   placements: {
-    homepage: true,
+    // The rebuilt home page has its own book section, so the banner is not repeated there.
+    homepage: false,
     coursePages: true,
     lessonPages: true,
   },
