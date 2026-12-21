@@ -82,7 +82,7 @@ export function BuyButton({ slug, label }: { slug: string; label: string }) {
           router.refresh();
         } else if (result.ok) {
           setStatus("pending");
-          setMessage("Payment received. We're confirming it with the bank; your PDF will appear in My Library within a few minutes.");
+          setMessage("Payment received. We're confirming it with the bank; your PDF will appear in My Books within a few minutes.");
         } else {
           fail(`We couldn't confirm the payment. If money was taken, don't pay again: email ${supportEmail} with payment ID ${res.razorpay_payment_id} and we'll sort it out.`);
         }

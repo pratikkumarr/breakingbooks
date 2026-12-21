@@ -1,11 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { BookOpenText, CheckCircle2, FileDown, ListChecks, ScrollText } from "lucide-react";
+import { BookOpenText, CheckCircle2, Download, FileDown, ListChecks, ScrollText } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { Badge } from "@/components/ui/Badge";
 import { buttonStyles } from "@/components/ui/button-styles";
 import { books } from "@/lib/books";
+import { createClient } from "@/utils/supabase/server";
+import { getOwnedBookSlugs } from "@/lib/orders";
 
 export const metadata: Metadata = {
   title: "Books",
@@ -15,17 +17,55 @@ export const metadata: Metadata = {
 
 const featureIcons = [BookOpenText, ListChecks, ScrollText];
 
-export default function BooksPage() {
+const downloadHref = (slug: string) => `/api/books/${slug}/download`;
+const boughtOn = (iso: string | null | undefined) =>
+  iso ? new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : null;
+
+export default async function BooksPage() {
+  // Buyers see their purchased books first, with downloads. Ownership is read
+  // with the user's own client (RLS); the download route checks it again.
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  const owned = user ? await getOwnedBookSlugs(supabase, user.id) : new Map<string, string | null>();
+  const myBooks = books.filter((b) => owned.has(b.slug));
+
   return (
     <div className="w-full">
-      <section className="bg-marigold-soft">
-        <Container width="wide" className="py-10 md:py-14">
-          <h1 className="text-4xl font-semibold sm:text-5xl">Books by Breaking Books</h1>
-          <p className="mt-3 max-w-2xl text-lg text-marigold-ink">Question banks, sample papers and notes made for board exams. Read a free preview before you buy.</p>
-        </Container>
-      </section>
+      {myBooks.length > 0 ? (
+        <section id="my-books" aria-labelledby="my-books-title" className="scroll-mt-24 bg-mint">
+          <Container width="wide" className="py-10 md:py-14">
+            <h1 id="my-books-title" className="text-4xl font-semibold sm:text-5xl">My Books</h1>
+            <p className="mt-3 max-w-2xl text-lg text-brand-deep">Your purchased books. Download them here any time, on any device where you&apos;re logged in.</p>
+            <ul className="mt-8 grid gap-5 md:grid-cols-2">
+              {myBooks.map((b) => (
+                <li key={b.slug} className="flex flex-col gap-5 rounded-3xl bg-surface p-5 shadow-[var(--shadow-card)] sm:flex-row sm:items-center">
+                  <Image src={b.cover.src} alt="" width={112} height={112} priority className="h-28 w-28 shrink-0 rounded-2xl shadow-[var(--shadow-card)]" />
+                  <div className="flex min-w-0 flex-1 flex-col">
+                    <h2 className="text-xl font-semibold leading-snug">{b.shortName}</h2>
+                    <p className="mt-1 text-sm text-muted">
+                      {b.title} · {b.session}
+                      {boughtOn(owned.get(b.slug)) && <> · Bought {boughtOn(owned.get(b.slug))}</>}
+                    </p>
+                    <a href={downloadHref(b.slug)} className={buttonStyles({ size: "lg", className: "mt-4 sm:self-start" })}>
+                      <Download aria-hidden="true" className="h-5 w-5" /> Download PDF
+                    </a>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </Container>
+        </section>
+      ) : (
+        <section className="bg-marigold-soft">
+          <Container width="wide" className="py-10 md:py-14">
+            <h1 className="text-4xl font-semibold sm:text-5xl">Books by Breaking Books</h1>
+            <p className="mt-3 max-w-2xl text-lg text-marigold-ink">Question banks, sample papers and notes made for board exams. Read a free preview before you buy.</p>
+          </Container>
+        </section>
+      )}
 
       <Container width="wide" className="py-10 md:py-14">
+        {myBooks.length > 0 && <h2 className="mb-8 text-3xl font-semibold">All books</h2>}
         {books.map((book, i) => (
           <article key={book.slug} id={book.slug} aria-labelledby={`${book.slug}-title`} className="scroll-mt-24">
             <div className="grid gap-10 lg:grid-cols-[400px_1fr]">
@@ -69,7 +109,13 @@ export default function BooksPage() {
                     ))}
                   </ul>
                   <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-                    <Link href={`/books/${book.slug}/buy`} className={buttonStyles({ variant: "warm", size: "lg" })}>Buy now: get the PDF</Link>
+                    {owned.has(book.slug) ? (
+                      <a href={downloadHref(book.slug)} className={buttonStyles({ variant: "warm", size: "lg" })}>
+                        <Download aria-hidden="true" className="h-5 w-5" /> You own this: download PDF
+                      </a>
+                    ) : (
+                      <Link href={`/books/${book.slug}/buy`} className={buttonStyles({ variant: "warm", size: "lg" })}>Buy now: get the PDF</Link>
+                    )}
                   </div>
                 </div>
 

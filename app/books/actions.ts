@@ -105,6 +105,7 @@ export async function confirmPayment(input: { orderId: string; paymentId: string
     const result = await markOrderPaid(db, input.orderId, input.paymentId, order.amount_paid);
     if (!result.ok) return { ok: false, error: "failed" };
     revalidatePath("/dashboard");
+    revalidatePath("/books");
     revalidatePath(`/books/${row.book_slug}/buy`);
     return { ok: true, status: "paid" };
   } catch (err) {

@@ -7,10 +7,10 @@ export const primaryNav: NavItem[] = [
   { href: "/about", label: "About" },
 ];
 
-/** "My Library" lists purchased books (paid orders, checked on the server). */
+/** "My Books" (top of /books) lists purchased books with downloads (paid orders, checked on the server). */
 export const accountNav: NavItem[] = [
   { href: "/dashboard", label: "My dashboard" },
-  { href: "/dashboard#my-library", label: "My Library" },
+  { href: "/books#my-books", label: "My Books" },
   { href: "/dashboard/profile", label: "Profile" },
 ];
 

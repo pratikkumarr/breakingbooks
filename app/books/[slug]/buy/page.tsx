@@ -60,11 +60,11 @@ export default async function BuyPage({ params }: Props) {
 
         {owned ? (
           <div className="mt-8 flex flex-col gap-4">
-            <Notice tone="success">This book is in your library. Download it any time from here or from My Library.</Notice>
+            <Notice tone="success">This book is in your library. Download it any time from here or from My Books.</Notice>
             <a href={`/api/books/${book.slug}/download`} className={buttonStyles({ size: "lg", fullWidth: true })}>
               <Download aria-hidden="true" className="h-5 w-5" /> Download the PDF
             </a>
-            <Link href="/dashboard#my-library" className={buttonStyles({ variant: "secondary", size: "lg", fullWidth: true })}>Go to My Library</Link>
+            <Link href="/books#my-books" className={buttonStyles({ variant: "secondary", size: "lg", fullWidth: true })}>Go to My Books</Link>
           </div>
         ) : !offer ? (
           <div className="mt-8 text-center">
@@ -87,7 +87,7 @@ export default async function BuyPage({ params }: Props) {
               {offer.launch && <p className="mt-1 font-semibold text-marigold-ink">{book.pdfOffer.note}</p>}
             </div>
             <ul className="mt-6 flex flex-col gap-2.5">
-              {["Instant PDF download after payment", "Read on phone, tablet or computer", "Download again any time from My Library"].map((t) => (
+              {["Instant PDF download after payment", "Read on phone, tablet or computer", "Download again any time from My Books"].map((t) => (
                 <li key={t} className="flex gap-2.5"><CheckCircle2 aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-brand" />{t}</li>
               ))}
             </ul>

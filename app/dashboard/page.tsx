@@ -200,8 +200,8 @@ export default async function DashboardPage() {
         </section>
 
         {/* Purchased books: paid orders read with the user's own client (RLS), downloads checked again on the server. */}
-        <section id="my-library" aria-labelledby="library-title" className="scroll-mt-24">
-          <h2 id="library-title" className="text-3xl font-semibold">My Library</h2>
+        <section id="my-books" aria-labelledby="library-title" className="scroll-mt-24">
+          <h2 id="library-title" className="text-3xl font-semibold">My Books</h2>
           {ownedBooks.length ? (
             <ul className="mt-6 grid gap-4 md:grid-cols-2">
               {ownedBooks.map((b) => {
