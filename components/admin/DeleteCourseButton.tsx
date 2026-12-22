@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
+import { refreshPublicContent } from "@/lib/refresh-content";
 
 export function DeleteCourseButton({ id, title }: { id: string; title: string }) {
   const router = useRouter();
@@ -12,7 +13,7 @@ export function DeleteCourseButton({ id, title }: { id: string; title: string })
     if (!window.confirm(`Delete "${title}"? This also deletes all its units, notes and quiz questions. This cannot be undone.`)) return;
     setBusy(true);
     const { error } = await createClient().from("courses").delete().eq("id", id);
-    if (error) { console.error(error); alert("Failed to delete course"); } else router.refresh();
+    if (error) { console.error(error); alert("Failed to delete course"); } else { await refreshPublicContent(); router.refresh(); }
     setBusy(false);
   }
   return (

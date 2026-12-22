@@ -5,8 +5,7 @@ import { Container } from "@/components/ui/Container";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { Flashcards } from "@/components/study/Flashcards";
 import { buttonStyles } from "@/components/ui/button-styles";
-import { getPublicLesson } from "@/lib/lesson-data";
-import { getLessonNotes, getLessonQuestions } from "@/lib/study-data";
+import { getPublicLesson, getPublicNotes, getPublicQuestions } from "@/lib/public-content";
 import { keyTerms, parseNotes } from "@/lib/notes";
 
 type Props = { params: Promise<{ slug: string; lessonId: string }> };
@@ -26,7 +25,7 @@ export default async function FlashcardsPage({ params }: Props) {
   const { slug, lessonId } = await params;
   const data = await getPublicLesson(slug, lessonId);
   if (!data) notFound();
-  const [notes, questions] = await Promise.all([getLessonNotes(lessonId), getLessonQuestions(lessonId)]);
+  const [notes, questions] = await Promise.all([getPublicNotes(lessonId), getPublicQuestions(lessonId)]);
   const terms = keyTerms(parseNotes(notes));
   if (terms.length < 4) notFound();
   const lessonHref = `/courses/${slug}/lessons/${lessonId}`;

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronDown, ChevronUp, Edit, Loader2, Plus, Trash2 } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
+import { refreshPublicContent } from "@/lib/refresh-content";
 import { Badge } from "@/components/ui/Badge";
 import { Notice } from "@/components/ui/Notice";
 import { buttonStyles, fieldStyles } from "@/components/ui/button-styles";
@@ -30,6 +31,7 @@ export function UnitList({ courseId, units: initial }: { courseId: string; units
       .single();
     setBusy(false);
     if (error) return setError(error.message);
+    await refreshPublicContent();
     router.push(`/admin/courses/${courseId}/lessons/${data.id}`);
   }
 
@@ -42,6 +44,7 @@ export function UnitList({ courseId, units: initial }: { courseId: string; units
     setUnits(ordered);
     const supabase = createClient();
     await Promise.all([ordered[i], ordered[j]].map((u) => supabase.from("lessons").update({ order_index: u.order_index }).eq("id", u.id)));
+    await refreshPublicContent();
     router.refresh();
   }
 
@@ -50,6 +53,7 @@ export function UnitList({ courseId, units: initial }: { courseId: string; units
     const { error } = await createClient().from("lessons").delete().eq("id", u.id);
     if (error) return setError(error.message);
     setUnits((list) => list.filter((x) => x.id !== u.id));
+    await refreshPublicContent();
     router.refresh();
   }
 

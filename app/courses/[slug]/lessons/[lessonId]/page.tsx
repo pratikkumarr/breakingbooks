@@ -18,8 +18,7 @@ import { NotesToc } from "@/components/notes/NotesToc";
 import { ReadingProgress } from "@/components/notes/ReadingProgress";
 import { AdSlot } from "@/components/ads/AdSlot";
 import { VideoSoonIllustration } from "@/components/Illustrations";
-import { getPublicLesson } from "@/lib/lesson-data";
-import { getLessonNotes, getLessonQuestions } from "@/lib/study-data";
+import { getPublicLesson, getPublicNotes, getPublicQuestions } from "@/lib/public-content";
 import { keyTerms, notesExcerpt, notesToc, parseNotes, readingMinutes } from "@/lib/notes";
 import { parseResources, resourceHref } from "@/lib/lesson-resources";
 import { getYouTubeVideo } from "@/lib/youtube";
@@ -32,7 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug, lessonId } = await params;
   const data = await getPublicLesson(slug, lessonId);
   if (!data) return { title: "Lesson not found", robots: { index: false } };
-  const notes = await getLessonNotes(lessonId);
+  const notes = await getPublicNotes(lessonId);
   const canonical = `/courses/${encodeURIComponent(slug)}/lessons/${encodeURIComponent(lessonId)}`;
   const subject = subjectName(data.course.subject);
   return {
@@ -55,8 +54,8 @@ export default async function LessonPage({ params }: Props) {
   const supabase = await createClient();
   const [{ data: { user } }, notesBody, questions] = await Promise.all([
     supabase.auth.getUser(),
-    getLessonNotes(lesson.id),
-    getLessonQuestions(lesson.id),
+    getPublicNotes(lesson.id),
+    getPublicQuestions(lesson.id),
   ]);
 
   let isCompleted = false;

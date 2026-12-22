@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Loader2 } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
+import { refreshPublicContent } from "@/lib/refresh-content";
 import { FileUpload } from "@/components/ui/file-upload";
 import { Toast } from "@/components/ui/toast";
 import { Notice } from "@/components/ui/Notice";
@@ -37,10 +38,12 @@ export function CourseForm({ initialData }: { initialData?: Partial<Course> }) {
         if (error) throw error;
         setToast(true);
         setTimeout(() => setToast(false), 5100);
+        await refreshPublicContent();
         router.refresh();
       } else {
         const { data, error } = await supabase.from("courses").insert(payload).select().single();
         if (error) throw error;
+        await refreshPublicContent();
         router.push(`/admin/courses/${data.id}`);
       }
     } catch (err: unknown) {

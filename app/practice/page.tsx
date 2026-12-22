@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowRight, Sparkles } from "lucide-react";
-import { createClient } from "@/utils/supabase/server";
+import { getPracticeGroups, type PracticeGroup } from "@/lib/public-content";
 import { Container } from "@/components/ui/Container";
 import { Badge } from "@/components/ui/Badge";
 import { QuizIllustration } from "@/components/Illustrations";
@@ -19,31 +19,7 @@ export const metadata: Metadata = {
 };
 
 export default async function PracticePage() {
-  const supabase = await createClient();
-  const { data: rows } = await supabase.from("quiz_questions").select("lesson_id");
-  const counts = new Map<string, number>();
-  rows?.forEach((r) => counts.set(r.lesson_id, (counts.get(r.lesson_id) ?? 0) + 1));
-
-  type Group = { course: { id: string; slug: string; title: string; class_level: string | null; subject: string | null }; lessons: { id: string; title: string; order_index: number; count: number }[] };
-  const groups: Group[] = [];
-  if (counts.size) {
-    const { data: lessons } = await supabase
-      .from("lessons")
-      .select("id, title, order_index, course_id, courses!inner(id, slug, title, class_level, subject, published)")
-      .in("id", [...counts.keys()])
-      .eq("courses.published", true);
-    const byCourse = new Map<string, Group>();
-    for (const l of lessons ?? []) {
-      const c = (Array.isArray(l.courses) ? l.courses[0] : l.courses) as Group["course"] | null;
-      if (!c) continue;
-      if (!byCourse.has(c.id)) byCourse.set(c.id, { course: c, lessons: [] });
-      byCourse.get(c.id)!.lessons.push({ id: l.id, title: l.title, order_index: l.order_index, count: counts.get(l.id) ?? 0 });
-    }
-    for (const g of byCourse.values()) {
-      g.lessons.sort((a, b) => a.order_index - b.order_index);
-      groups.push(g);
-    }
-  }
+  const groups = await getPracticeGroups().catch((err): PracticeGroup[] => { console.error(err); return []; });
 
   return (
     <div className="w-full">

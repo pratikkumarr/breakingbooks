@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Search } from "lucide-react";
-import { createClient } from "@/utils/supabase/server";
+import { getPublishedCourses } from "@/lib/public-content";
 import { Container } from "@/components/ui/Container";
 import { CourseCard } from "@/components/CourseCard";
 import { buttonStyles, fieldStyles } from "@/components/ui/button-styles";
@@ -48,19 +48,20 @@ export default async function CoursesPage({ searchParams }: Props) {
   const subject = typeof params.subject === "string" ? params.subject : undefined;
   const q = typeof params.q === "string" ? params.q.slice(0, 80) : undefined;
 
-  const supabase = await createClient();
-  const { data: subjectData } = await supabase.from("courses").select("subject").eq("published", true);
-  const subjects = Array.from(new Set(subjectData?.map((d) => d.subject).filter(Boolean) ?? [])) as string[];
-
-  let query = supabase.from("courses").select("id, slug, title, description, thumbnail_url, subject, class_level").eq("published", true);
-  if (classLevel && classLevel !== "all") query = query.eq("class_level", classLevel);
-  if (subject && subject !== "all") query = query.eq("subject", subject);
-  if (q) query = query.ilike("title", `%${q}%`);
-  const { data: courses, error } = await query.order("class_level").order("created_at", { ascending: false });
-  if (error) console.error("Error fetching courses:", error.code);
+  // The list is small and cached, so filter it here instead of querying for every combination.
+  const all = await getPublishedCourses().catch((err) => {
+    console.error("Error fetching courses:", err);
+    return [];
+  });
+  const subjects = Array.from(new Set(all.map((c) => c.subject).filter(Boolean))) as string[];
+  const search = q?.toLowerCase();
+  const courses = all.filter((c) =>
+    (!classLevel || classLevel === "all" || c.class_level === classLevel) &&
+    (!subject || subject === "all" || c.subject === subject) &&
+    (!search || c.title.toLowerCase().includes(search)));
 
   const cur = { classLevel, subject, q };
-  const count = courses?.length ?? 0;
+  const count = courses.length;
   const filtered = Boolean((classLevel && classLevel !== "all") || (subject && subject !== "all") || q);
 
   return (

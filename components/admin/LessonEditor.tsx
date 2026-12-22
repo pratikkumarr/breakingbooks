@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Clock, FileText, Loader2, Plus, Sparkles, Trash2, Video } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
+import { refreshPublicContent } from "@/lib/refresh-content";
 import { fetchYoutubeVideoDuration } from "@/app/actions/youtube";
 import { FileUpload } from "@/components/ui/file-upload";
 import { Notice } from "@/components/ui/Notice";
@@ -95,6 +96,7 @@ function DetailsForm({ lesson, publicHref }: { lesson: Lesson; publicHref: strin
     if (error) return setError(error.message);
     setToast(true);
     setTimeout(() => setToast(false), 5100);
+    await refreshPublicContent();
     router.refresh();
   }
 

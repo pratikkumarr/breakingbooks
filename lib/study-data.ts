@@ -1,29 +1,11 @@
 import { cache } from "react";
 import { createClient } from "@/utils/supabase/server";
-import type { QuizQuestion } from "@/lib/quiz";
 
 /*
- * Reads for notes and quizzes. Every helper degrades to "no content" if the
+ * Live reads for the admin panel and for a student's own scores.
+ * Public pages read content from lib/public-content.ts instead. Every helper degrades to "no content" if the
  * study-content migration has not been run yet, so pages never crash.
  */
-
-export const getLessonNotes = cache(async (lessonId: string): Promise<string | null> => {
-  const supabase = await createClient();
-  const { data, error } = await supabase.from("lesson_notes").select("body").eq("lesson_id", lessonId).maybeSingle();
-  if (error) return null;
-  return data?.body?.trim() ? data.body : null;
-});
-
-export const getLessonQuestions = cache(async (lessonId: string): Promise<QuizQuestion[]> => {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("quiz_questions")
-    .select("id, position, kind, topic, question, options, correct_index, explanation")
-    .eq("lesson_id", lessonId)
-    .order("position", { ascending: true });
-  if (error || !data) return [];
-  return data as QuizQuestion[];
-});
 
 /** Which lessons have notes, and how many quiz questions each has. */
 export const getStudyCounts = cache(async (lessonIdsKey: string) => {

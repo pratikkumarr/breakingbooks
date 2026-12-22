@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Eye, Loader2, PencilLine } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
+import { refreshPublicContent } from "@/lib/refresh-content";
 import { keyTerms, notesToc, parseNotes, readingMinutes } from "@/lib/notes";
 import { plural } from "@/lib/format";
 import { NotesRenderer } from "@/components/notes/NotesRenderer";
@@ -62,6 +63,7 @@ export function NotesEditor({ lessonId, initial }: { lessonId: string; initial: 
     setSaved(body);
     setToast(true);
     setTimeout(() => setToast(false), 5100);
+    await refreshPublicContent();
     router.refresh();
   }
 

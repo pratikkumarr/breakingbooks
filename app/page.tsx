@@ -11,6 +11,7 @@ import { HeroIllustration } from "@/components/Illustrations";
 import { BookRibbon, BookSpotlight } from "@/components/BookSpotlight";
 import { CLASS_LEVELS } from "@/lib/subjects";
 import { books } from "@/lib/books";
+import { CONTENT_TAG, CONTENT_TTL } from "@/lib/content-tag";
 import { teacherName } from "@/lib/people";
 import { youtubeChannel } from "@/lib/site";
 
@@ -39,7 +40,7 @@ const steps = [
 ];
 
 const faqs = [
-  { q: "Is Breaking Books really free?", a: "Yes. All notes, video lessons and quizzes on this website are free to use. Our printed and PDF books are optional extras for students who want more practice." },
+  { q: "Is Breaking Books really free?", a: "Yes. All notes, video lessons and quizzes on this website are free to use. Our PDF books are optional extras for students who want more practice." },
   { q: "Do I need an account?", a: "No. You can read notes, watch lessons and take quizzes without an account. A free account lets you enrol in courses, mark lessons complete and save your quiz scores." },
   { q: "Which syllabus do you follow?", a: "We follow the current CBSE syllabus for each subject and session. Always check your school and the official CBSE website for the latest notices." },
   { q: "How should I use the quizzes?", a: "Read a chapter's notes first, then take its quiz. Review the questions you got wrong, read that part of the notes again and retry only those questions." },
@@ -47,7 +48,7 @@ const faqs = [
 
 export default async function Home() {
   const supabase = createSupabaseClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
-    global: { fetch: (url, options) => fetch(url, { ...options, next: { revalidate: 300 } }) },
+    global: { fetch: (url, options) => fetch(url, { ...options, next: { revalidate: CONTENT_TTL, tags: [CONTENT_TAG] } }) },
   });
   const { data: courses } = await supabase
     .from("courses")

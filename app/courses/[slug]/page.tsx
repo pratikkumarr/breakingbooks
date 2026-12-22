@@ -1,4 +1,3 @@
-import { cache } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound, redirect } from "next/navigation";
@@ -16,38 +15,18 @@ import { BookLaunchBanner } from "@/components/BookLaunchBanner";
 import { BookPromoCard } from "@/components/BookPromoCard";
 import { subjectName } from "@/lib/subjects";
 import { formatMinutes, plural } from "@/lib/format";
-import { getBestScores, getStudyCounts } from "@/lib/study-data";
+import { getBestScores } from "@/lib/study-data";
+import { getPublicCourse } from "@/lib/public-content";
 import { getYouTubeVideo } from "@/lib/youtube";
 import { bookForCourse } from "@/lib/books";
-
-const getPublicCourse = cache(async (slug: string) => {
-  const supabase = await createClient();
-  const { data } = await supabase
-    .from("courses")
-    .select("id, title, description, thumbnail_url, class_level, subject")
-    .eq("slug", slug)
-    .eq("published", true)
-    .maybeSingle();
-  return data;
-});
-
-const getCourseLessons = cache(async (courseId: string) => {
-  const supabase = await createClient();
-  const { data } = await supabase
-    .from("lessons")
-    .select("id, title, order_index, duration_min, youtube_url, pdf_url")
-    .eq("course_id", courseId)
-    .order("order_index", { ascending: true });
-  return data ?? [];
-});
 
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const course = await getPublicCourse(slug);
-  if (!course) return { title: "Course not found", robots: { index: false } };
-  const lessons = await getCourseLessons(course.id);
+  const data = await getPublicCourse(slug);
+  if (!data) return { title: "Course not found", robots: { index: false } };
+  const { course, lessons } = data;
   const canonical = `/courses/${encodeURIComponent(slug)}`;
   const description =
     course.description?.slice(0, 160) ||
@@ -63,15 +42,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function CoursePage({ params }: Props) {
   const { slug } = await params;
-  const course = await getPublicCourse(slug);
-  if (!course) notFound();
-
   const supabase = await createClient();
-  const lessons = await getCourseLessons(course.id);
+  const [data, { data: { user } }] = await Promise.all([getPublicCourse(slug), supabase.auth.getUser()]);
+  if (!data) notFound();
+  const { course, lessons } = data;
   const lessonIds = lessons.map((l) => l.id);
-  const { notes, quizCounts } = await getStudyCounts(lessonIds.join(","));
+  const notes = new Set(data.noteIds);
+  const quizCounts = new Map(Object.entries(data.quizCounts));
 
-  const { data: { user } } = await supabase.auth.getUser();
   let isEnrolled = false;
   const completed = new Set<string>();
   let best = new Map<string, { score: number; total: number; percent: number }>();
@@ -91,7 +69,7 @@ export default async function CoursePage({ params }: Props) {
     const sb = await createClient();
     const { data: { user } } = await sb.auth.getUser();
     if (!user) redirect("/login");
-    await enrollInCourse(course!.id, `/courses/${slug}`);
+    await enrollInCourse(course.id, `/courses/${slug}`);
   }
 
   const totalMinutes = lessons.reduce((a, l) => a + (l.duration_min || 0), 0);

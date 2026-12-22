@@ -32,6 +32,12 @@ Tokens live in `app/globals.css` (`:root` + `@theme inline`). Never hard-code co
 - A **lesson** is shown to students as a "unit". The unit page has a video (or "Video coming soon" when `youtube_url` is empty), notes, downloads, mark-complete and previous/next.
 - Notes and quizzes are stored in Supabase and edited in the admin panel: **Admin → Courses → course → unit → tabs Video & PDFs / Notes / Quiz**.
 
+### Speed (server region and shared cache)
+- `vercel.json` runs the server in Singapore (`sin1`), next to the Supabase database (`ap-southeast-1`). If the database ever moves region, change this too.
+- Public pages read published content from `lib/public-content.ts`: an anon client without cookies, cached for 5 minutes under the tag in `lib/content-tag.ts`. Never read user data there, because it is shared between visitors.
+- Every admin save calls `refreshPublicContent()` (`lib/refresh-content.ts`) so changes show at once. Any new admin editor must do the same. Edits made directly in Supabase can take about 5 minutes to appear.
+- Login, progress, scores and orders are always read live. The admin panel uses live reads too (`lib/study-data.ts`).
+
 ## Study content (notes + quizzes)
 - Tables (migration `supabase/migrations/20261221_study_content.sql`): `lesson_notes` (one body per lesson), `quiz_questions` (`kind` = `mcq` or `ar`, `options text[]`, `correct_index`, optional `topic` and `explanation`), `quiz_attempts` (a student's scores). RLS: public read when the course is published; only admins write; students insert and read their own attempts. Helpers `is_admin()` and `lesson_is_public()` are SECURITY DEFINER functions.
 - Pages work without the migration: notes and quizzes are simply hidden.

@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronDown, ChevronUp, Edit, Loader2, Plus, Trash2, Upload } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
+import { refreshPublicContent } from "@/lib/refresh-content";
 import { AR_OPTIONS, parseBulkQuestions, type DraftQuestion, type QuizQuestion } from "@/lib/quiz";
 import { Badge } from "@/components/ui/Badge";
 import { Notice } from "@/components/ui/Notice";
@@ -48,6 +49,7 @@ export function QuizEditor({ lessonId, initial }: { lessonId: string; initial: Q
       setQuestions((qs) => [...qs, data as QuizQuestion]);
     }
     setEditing(null);
+    await refreshPublicContent();
     router.refresh();
     return true;
   }
@@ -57,6 +59,7 @@ export function QuizEditor({ lessonId, initial }: { lessonId: string; initial: Q
     const { error } = await createClient().from("quiz_questions").delete().eq("id", q.id);
     if (error) return setError(error.message);
     setQuestions((qs) => qs.filter((x) => x.id !== q.id));
+    await refreshPublicContent();
     router.refresh();
   }
 
@@ -70,6 +73,7 @@ export function QuizEditor({ lessonId, initial }: { lessonId: string; initial: Q
     setQuestions(renumbered);
     const supabase = createClient();
     await Promise.all([renumbered[i], renumbered[j]].map((x) => supabase.from("quiz_questions").update({ position: x.position }).eq("id", x.id)));
+    await refreshPublicContent();
   }
 
   async function importMany(drafts: DraftQuestion[]) {
@@ -80,6 +84,7 @@ export function QuizEditor({ lessonId, initial }: { lessonId: string; initial: Q
     if (error) { setError(tableMissing(error.message)); return false; }
     setQuestions((qs) => [...qs, ...((data ?? []) as QuizQuestion[])]);
     setBulkOpen(false);
+    await refreshPublicContent();
     router.refresh();
     return true;
   }

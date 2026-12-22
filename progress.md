@@ -106,3 +106,7 @@ The HTML `download` attribute is silently ignored by browsers for cross-origin U
 
 ## 2026-12-22 — Book price changed to ₹49
 - `pdfOffer.price` in `lib/books.ts` is now 49 (launch price for the first 100 buyers). Every price on the site reads from it.
+
+## 2026-12-22 — Faster pages
+- Before: live course pages took 2.4-2.8 s to respond, `/practice` 2.0 s, `/courses` 1.5-2.0 s (server in Washington, database in Singapore, several queries one after another).
+- Moved the server to Singapore, cached public content, and stopped loading full notes just for the "Notes" badge. See PROJECT.md, "Speed".

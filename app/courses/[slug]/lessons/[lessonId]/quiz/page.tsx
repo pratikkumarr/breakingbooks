@@ -4,8 +4,7 @@ import { createClient } from "@/utils/supabase/server";
 import { Container } from "@/components/ui/Container";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { QuizRunner } from "@/components/quiz/QuizRunner";
-import { getPublicLesson } from "@/lib/lesson-data";
-import { getLessonQuestions } from "@/lib/study-data";
+import { getPublicLesson, getPublicQuestions } from "@/lib/public-content";
 
 type Props = { params: Promise<{ slug: string; lessonId: string }> };
 
@@ -24,7 +23,7 @@ export default async function QuizPage({ params }: Props) {
   const { slug, lessonId } = await params;
   const data = await getPublicLesson(slug, lessonId);
   if (!data) notFound();
-  const questions = await getLessonQuestions(lessonId);
+  const questions = await getPublicQuestions(lessonId);
   if (!questions.length) notFound();
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
