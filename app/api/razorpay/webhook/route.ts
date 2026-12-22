@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 /**
  * Razorpay webhook. Add it in Razorpay Dashboard -> Account & Settings -> Webhooks:
- *   URL:     https://breakingbooks.in/api/razorpay/webhook
+ *   URL:     https://www.breakingbooks.in/api/razorpay/webhook (with www: the bare domain redirects and webhooks do not follow redirects)
  *   Secret:  same value as RAZORPAY_WEBHOOK_SECRET
  *   Events:  order.paid, payment.failed
  * It makes sure a purchase is recorded even if the buyer closes the tab before
