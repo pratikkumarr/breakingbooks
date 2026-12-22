@@ -96,7 +96,7 @@ The HTML `download` attribute is silently ignored by browsers for cross-origin U
 
 ## 2026-12-21 — Course thumbnails converted to WebP (live data change, approved)
 - Ran `scripts/convert-thumbnails-to-webp.mjs --apply`. All 7 course thumbnails now point to WebP copies in the `course-thumbnails` bucket: 44.4 MB → 0.8 MB in total.
-- The original PNGs are still in storage. To revert, run `supabase/undo/20261221_thumbnails_back_to_png.sql`.
+- The original PNGs were deleted from storage on 2026-12-22 (24 unused files, 72 MB) after a local backup outside the repo, so the undo SQL was removed.
 
 ## 2026-12-22 — Razorpay payments for the book PDF (branch `payments`)
 - Checkout at `/books/[slug]/buy`: log in, pay ₹99 in the Razorpay popup, PDF available at once on the page and in My Library on the dashboard.

@@ -60,7 +60,7 @@ Tokens live in `app/globals.css` (`:root` + `@theme inline`). Never hard-code co
 - `next.config.ts` keeps `images: { unoptimized: true }`. Every image the site shows is WebP: `logo-96.webp` (header), `logo-512.webp` (structured data), `icon-192.webp` (favicon), book cover, campaign banner, notes figures, and YouTube thumbnails from `i.ytimg.com/vi_webp/<id>/hqdefault.webp`.
 - Only two small PNGs remain, on purpose: `apple-touch-icon.png` (iOS needs PNG) and `share-image.png` (link previews in WhatsApp and Facebook don't reliably support WebP). The old 318 KB `Logo.png` was removed.
 - Admin uploads go through `lib/to-webp.ts`: images are converted to WebP (max 1600px wide) in the browser before reaching Supabase Storage.
-- Older course thumbnails in Supabase were large PNGs. `scripts/convert-thumbnails-to-webp.mjs` converts them: a dry run by default, `--apply` to upload WebP copies and update `courses.thumbnail_url`. Originals are kept so the change can be undone.
+- Older course thumbnails in Supabase were large PNGs. `scripts/convert-thumbnails-to-webp.mjs` converts them: a dry run by default, `--apply` to upload WebP copies and update `courses.thumbnail_url`. The 24 unused PNGs were deleted from Supabase on 22 Dec 2026 after a local backup.
 
 ## AdSense
 - Ads can only render on unit pages (`/courses/*/lessons/*`), inside the notes after chapters 1 and 3 (`components/ads/AdSlot.tsx`). Never on auth, dashboard, admin, quiz or flashcard pages.
