@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { FileDown } from "lucide-react";
 import type { Book } from "@/lib/books";
+import { RegularPrice } from "@/components/RegularPrice";
 import { buttonStyles } from "@/components/ui/button-styles";
 
 /** Compact "get the book" card for course and lesson sidebars. */
@@ -16,7 +17,7 @@ export function BookPromoCard({ book }: { book: Book }) {
           <p className="mt-1 text-sm font-semibold text-brand-deep">{book.shortName}</p>
         </div>
       </div>
-      <p className="mt-3 text-sm text-marigold-ink">{book.pdfOffer.note}: <strong>₹{book.pdfOffer.price}</strong></p>
+      <p className="mt-3 text-sm text-marigold-ink">{book.pdfOffer.note}: <strong className="text-lg text-ink">₹{book.pdfOffer.price}</strong> <RegularPrice book={book} /></p>
       <div className="mt-4 flex flex-col gap-2">
         <Link href={`/books#${book.slug}`} className={buttonStyles({ size: "sm", fullWidth: true })}>Get the PDF for ₹{book.pdfOffer.price}</Link>
         <a href={book.previewPdf} target="_blank" rel="noopener" className={buttonStyles({ variant: "secondary", size: "sm", fullWidth: true })}>

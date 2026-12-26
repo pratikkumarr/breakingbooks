@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { CheckCircle2, Clock, Download, FileDown, ShieldCheck } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { Notice } from "@/components/ui/Notice";
+import { RegularPrice } from "@/components/RegularPrice";
 import { buttonStyles } from "@/components/ui/button-styles";
 import { getBook } from "@/lib/books";
 import { supportEmail } from "@/lib/site";
@@ -83,7 +84,10 @@ export default async function BuyPage({ params }: Props) {
         ) : (
           <div className="mt-8">
             <div className="rounded-2xl bg-marigold-soft p-5 text-center">
-              <p className="text-4xl font-bold text-ink">₹{offer.price}</p>
+              <p className="text-4xl font-bold text-ink">
+                ₹{offer.price}
+                {offer.launch && <> <RegularPrice book={book} className="text-2xl font-normal text-muted" /></>}
+              </p>
               {offer.launch && <p className="mt-1 font-semibold text-marigold-ink">{book.pdfOffer.note}</p>}
             </div>
             <ul className="mt-6 flex flex-col gap-2.5">

@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, FileDown, Sparkles } from "lucide-react";
 import type { Book } from "@/lib/books";
+import { RegularPrice } from "@/components/RegularPrice";
 import { buttonStyles } from "@/components/ui/button-styles";
 
 /** Thin announcement strip that sits at the very top of a page. */
@@ -14,7 +15,7 @@ export function BookRibbon({ book }: { book: Book }) {
       <span className="mx-auto flex min-h-11 max-w-7xl items-center justify-center gap-2 px-4 py-2 text-center text-[0.9375rem] font-semibold sm:px-6 lg:px-8">
         <Sparkles aria-hidden="true" className="h-4 w-4 shrink-0" />
         <span>
-          <span className="font-bold">{book.tagline}:</span> {book.shortName}, only ₹{book.pdfOffer.price}
+          <span className="font-bold">{book.tagline}:</span> {book.shortName}, only ₹{book.pdfOffer.price} <RegularPrice book={book} className="font-normal" />
           <span className="hidden xl:inline"> for the first {book.pdfOffer.limit} buyers</span>
         </span>
         <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0 group-hover:translate-x-1 motion-reduce:group-hover:translate-x-0" />
@@ -74,6 +75,7 @@ export function BookSpotlight({ book, size = "hero", headingLevel = "h2" }: { bo
             <>
               <p className="mt-6 flex flex-wrap items-baseline gap-x-3">
                 <span className="font-display text-5xl font-semibold text-white">₹{book.pdfOffer.price}</span>
+                <RegularPrice book={book} className="text-2xl text-[#CFE3D3]" />
                 <span className="text-[#CFE3D3]">{book.pdfOffer.note}</span>
               </p>
               <div className="mt-5 flex flex-col gap-3 sm:flex-row">
@@ -91,7 +93,9 @@ export function BookSpotlight({ book, size = "hero", headingLevel = "h2" }: { bo
         {compact && (
           <div className="flex flex-col gap-2 sm:items-end">
             <p className="text-center sm:text-right">
-              <span className="block font-display text-4xl font-semibold text-white">₹{book.pdfOffer.price}</span>
+              <span className="block font-display text-4xl font-semibold text-white">
+                ₹{book.pdfOffer.price} <RegularPrice book={book} className="text-xl font-normal text-[#CFE3D3]" />
+              </span>
               <span className="text-sm text-[#CFE3D3]">{book.pdfOffer.note}</span>
             </p>
             <Link href={`/books/${book.slug}/buy`} className={buttonStyles({ variant: "warm", className: "whitespace-nowrap" })}>

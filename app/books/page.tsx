@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { BookOpenText, CheckCircle2, Download, FileDown, ListChecks, ScrollText } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { Badge } from "@/components/ui/Badge";
+import { RegularPrice } from "@/components/RegularPrice";
 import { buttonStyles } from "@/components/ui/button-styles";
 import { books } from "@/lib/books";
 import { createClient } from "@/utils/supabase/server";
@@ -100,7 +101,7 @@ export default async function BooksPage() {
                   <p className="inline-flex rounded-full bg-marigold px-3 py-1 text-sm font-bold text-ink">{book.pdfOffer.note}</p>
                   <p className="mt-4 flex items-baseline gap-3">
                     <span className="font-display text-5xl font-semibold text-white">₹{book.pdfOffer.price}</span>
-                    {book.pdfOffer.regularPrice && <span className="text-xl text-[#CFE3D3] line-through">₹{book.pdfOffer.regularPrice}</span>}
+                    <RegularPrice book={book} className="text-2xl text-[#CFE3D3]" />
                     <span className="text-[#CFE3D3]">for the complete PDF</span>
                   </p>
                   <ul className="mt-4 space-y-1.5 text-[#E4F1E6]">
