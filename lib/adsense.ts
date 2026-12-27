@@ -11,7 +11,8 @@ export const nonPersonalizedAdsCode =
 
 /** Pages where the site-wide AdSense script never loads, so nothing competes with our own book promotion. */
 export function isAdFreePath(pathname: string) {
-  return pathname === "/" || /^\/books(\/|$)/.test(pathname);
+  // Next.js reports "/" as "/index" when it regenerates the cached home page.
+  return pathname === "/" || pathname === "/index" || /^\/books(\/|$)/.test(pathname);
 }
 
 /**
