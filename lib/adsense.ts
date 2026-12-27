@@ -3,15 +3,27 @@ export const adsenseScriptUrl =
   `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseClient}`;
 
 /**
- * Pages allowed to show ads: public lesson study pages (notes content) only.
- * Never auth, dashboard, admin, quiz or flashcard pages.
+ * Asks Google for non-personalised ads only (most visitors are under 18).
+ * https://support.google.com/adsense/answer/9042142
+ */
+export const nonPersonalizedAdsCode =
+  "(window.adsbygoogle=window.adsbygoogle||[]).requestNonPersonalizedAds=1;";
+
+/** Pages where the site-wide AdSense script never loads, so nothing competes with our own book promotion. */
+export function isAdFreePath(pathname: string) {
+  return pathname === "/" || /^\/books(\/|$)/.test(pathname);
+}
+
+/**
+ * Pages allowed to show the manual in-content slot (AdSlot): public lesson study pages only.
+ * Auto ads from the site-wide script are controlled by isAdFreePath and the AdSense dashboard.
  */
 export function isApprovedAdPath(pathname: string) {
   return /^\/courses\/[^/]+\/lessons\/[^/]+$/.test(pathname);
 }
 
 /**
- * Ads stay OFF unless all of these are set in Vercel (Production):
+ * The manual slot stays OFF unless all of these are set in Vercel (Production):
  *   NEXT_PUBLIC_ADSENSE_ENABLED=true
  *   NEXT_PUBLIC_ADSENSE_CMP_ENABLED=true   (after turning on Google's consent message in AdSense → Privacy & messaging)
  *   NEXT_PUBLIC_ADSENSE_SLOT_NOTES=<numeric ad unit id>

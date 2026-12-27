@@ -6,7 +6,8 @@ import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { ToastFromQuery } from "@/components/layout/ToastFromQuery";
 import OptionalAnalytics from "@/components/OptionalAnalytics";
-import { adsenseClient } from "@/lib/adsense";
+import { AdSenseScript } from "@/components/ads/AdSenseScript";
+import { adsenseClient, nonPersonalizedAdsCode } from "@/lib/adsense";
 import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
@@ -51,7 +52,13 @@ const organization = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${display.variable} ${body.variable} h-full`}>
+      <head>
+        <AdSenseScript />
+      </head>
       <body className="flex min-h-full flex-col bg-cream font-sans text-ink">
+        {/* On every page, even ad-free ones: inline scripts do not run on in-app navigation.
+            In the body because Google inserts scripts into the head, which breaks hydration there. */}
+        <script dangerouslySetInnerHTML={{ __html: nonPersonalizedAdsCode }} />
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-[200] focus:rounded-full focus:bg-brand focus:px-5 focus:py-3 focus:font-semibold focus:text-on-brand"

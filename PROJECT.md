@@ -69,8 +69,9 @@ Tokens live in `app/globals.css` (`:root` + `@theme inline`). Never hard-code co
 - Older course thumbnails in Supabase were large PNGs. `scripts/convert-thumbnails-to-webp.mjs` converts them: a dry run by default, `--apply` to upload WebP copies and update `courses.thumbnail_url`. The 24 unused PNGs were deleted from Supabase on 22 Dec 2026 after a local backup.
 
 ## AdSense
-- Ads can only render on unit pages (`/courses/*/lessons/*`), inside the notes after chapters 1 and 3 (`components/ads/AdSlot.tsx`). Never on auth, dashboard, admin, quiz or flashcard pages.
-- Ads stay OFF until Vercel Production has `NEXT_PUBLIC_ADSENSE_ENABLED=true`, `NEXT_PUBLIC_ADSENSE_CMP_ENABLED=true` (after turning on Google's consent message in AdSense → Privacy & messaging) and `NEXT_PUBLIC_ADSENSE_SLOT_NOTES=<ad unit id>`. Requests are tagged for a teen audience.
+- The AdSense script (`components/ads/AdSenseScript.tsx`, in the root layout) loads on every page except home and `/books/*` (`isAdFreePath` in `lib/adsense.ts`), so ads never compete with the book promotion there. Entering those pages from a page with ads does a full page load, because a loaded script survives in-app navigation. Auto ads are switched on or off in the AdSense dashboard; these requests carry no age tag, but `nonPersonalizedAdsCode` (`lib/adsense.ts`, at the top of the root layout body) requests non-personalised ads for everyone. The privacy policy promises this, so keep them in step.
+- The separate manual slot can only render on unit pages (`/courses/*/lessons/*`), inside the notes after chapters 1 and 3 (`components/ads/AdSlot.tsx`). Never on auth, dashboard, admin, quiz or flashcard pages.
+- The manual slot stays OFF until Vercel Production has `NEXT_PUBLIC_ADSENSE_ENABLED=true`, `NEXT_PUBLIC_ADSENSE_CMP_ENABLED=true` (after turning on Google's consent message in AdSense → Privacy & messaging) and `NEXT_PUBLIC_ADSENSE_SLOT_NOTES=<ad unit id>`. Its requests are tagged for a teen audience.
 
 ## Names
 - `lib/people.ts`: `legalName = "Pratik Kumar"` for official uses (book author, copyright, legal pages, invoices); `teacherName = "Pratik Attri"` for the teaching persona.

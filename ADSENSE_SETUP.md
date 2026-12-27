@@ -2,6 +2,8 @@
 
 Reviewed 29 November 2026. This release prepares the site for ownership verification and review. Website ad serving is disabled. Continue using the AdSense account linked to YouTube.
 
+> **Update, 27 December 2026:** the AdSense script now loads on every page except home and `/books/*`, by owner decision. This replaces the statements below that ad serving is disabled and that Auto ads must stay off. See the AdSense section of [PROJECT.md](PROJECT.md). The consent and child-privacy notes below still need action.
+
 | Setting | Value |
 | --- | --- |
 | Site to add | breakingbooks.in |

@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <TrustPage eyebrow="Legal" title="Privacy Policy" updated={{ iso: "2026-12-21", label: "21 December 2026" }}>
+    <TrustPage eyebrow="Legal" title="Privacy Policy" updated={{ iso: "2026-12-27", label: "27 December 2026" }}>
       <section>
         <h2>Who we are and what this policy covers</h2>
         <p>Breaking Books is an independent educational website for students, run by {legalName}. This policy covers visits to breakingbooks.in, accounts, learning progress, quiz scores and support requests. You can read notes, watch lessons and take quizzes without an account. Use an account to enrol, save your progress and keep your quiz scores.</p>
@@ -26,7 +26,7 @@ export default function PrivacyPage() {
       <section>
         <h2>Service providers and external links</h2>
         <p>Vercel hosts the website. Supabase provides authentication, the database and file storage. We use Resend to deliver contact-form notifications to our support inbox. Google provides optional sign-in and hosts videos on YouTube. When you follow an external link, that provider handles your visit under its own privacy policy.</p>
-        <p>We share data with providers as needed for these services and may disclose information when required by law. Student names, email addresses, class levels, learning progress and quiz scores are kept out of our advertising integration.</p>
+        <p>We share data with providers as needed for these services and may disclose information when required by law. We do not send student names, email addresses, class levels, learning progress or quiz scores to advertising partners.</p>
       </section>
       <section>
         <h2>Storage in your browser</h2>
@@ -35,8 +35,8 @@ export default function PrivacyPage() {
       </section>
       <section>
         <h2>Google AdSense and advertising choices</h2>
-        <p>We use Google AdSense to show that we control this domain. If ads are switched on, they appear only on lesson notes pages, never on sign-in, dashboard, quiz or account pages. Google and approved advertising partners may then receive information from a visit, such as an IP address, device or browser details, page information and ad interactions, and may use cookies or similar storage to deliver and measure ads, limit repeat impressions and prevent fraud.</p>
-        <p>Visitors in regions that require consent will see Google&apos;s certified consent message before ads use personal data, and can change their choice later. Our ad requests are tagged for a teenage audience, and personalised advertising, remarketing and behavioural advertising are not used for known minors.</p>
+        <p>We use Google AdSense to show ads. Its code loads on every page except the home page and our book pages, so ads may appear on course, lesson, quiz, sign-in, dashboard and account pages. Google and approved advertising partners may receive information from a visit, such as an IP address, device or browser details, page information and ad interactions, and may use cookies or similar storage to deliver and measure ads, limit repeat impressions and prevent fraud.</p>
+        <p>Visitors in regions that require consent will see Google&apos;s certified consent message before ads use personal data, and can change their choice later. We ask Google to show only non-personalised ads to every visitor, whatever their age. These ads are not based on your past browsing or interests, but Google may still use cookies or similar storage for the purposes above.</p>
         <p>See <a href="https://policies.google.com/technologies/ads">Google&apos;s advertising technology guide</a>, <a href="https://policies.google.com/technologies/partner-sites">how Google uses data from partner sites</a> and <a href="https://policies.google.com/privacy">Google&apos;s Privacy Policy</a>. Manage Google ad personalisation in <a href="https://myadcenter.google.com/">My Ad Center</a>.</p>
       </section>
       <section>
