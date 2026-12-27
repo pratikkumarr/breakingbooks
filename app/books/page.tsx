@@ -133,13 +133,6 @@ export default async function BooksPage() {
                     );
                   })}
                 </ul>
-
-                {book.courseSlug && (
-                  <p className="mt-8 rounded-2xl bg-mint p-5 text-brand-deep">
-                    The chapter notes and MCQ quizzes are free on the{" "}
-                    <Link href={`/courses/${book.courseSlug}`} className="font-semibold underline underline-offset-4">course page</Link>. The book adds the written-answer question bank and sample papers.
-                  </p>
-                )}
               </div>
             </div>
 
