@@ -3,9 +3,8 @@ import { Activity, BookOpen, CheckCircle, FileText, Sparkles, Users } from "luci
 import { createAdminClient } from "@/utils/supabase/admin";
 import { Notice } from "@/components/ui/Notice";
 
-type Named = { full_name?: string | null } | { full_name?: string | null }[] | null;
 type Titled = { title?: string | null } | { title?: string | null }[] | null;
-type Recent = { id: string; created_at: string; profiles: Named; courses: Titled };
+type Recent = { id: string; user_id: string; enrolled_at: string; courses: Titled };
 const one = <T,>(v: T | T[] | null): T | null => (Array.isArray(v) ? v[0] ?? null : v);
 
 export default async function AdminOverview() {
@@ -20,7 +19,15 @@ export default async function AdminOverview() {
     admin.from("quiz_attempts").select("*", { count: "exact", head: true }),
   ]);
   const migrationMissing = Boolean(notes.error || questions.error);
-  const { data: recent } = await admin.from("enrollments").select("id, created_at, profiles(full_name), courses(title)").order("created_at", { ascending: false }).limit(6);
+  const { data: recentData, error: recentError } = await admin.from("enrollments").select("id, user_id, enrolled_at, courses(title)").order("enrolled_at", { ascending: false }).limit(6);
+  if (recentError) console.error("Recent enrolments error:", recentError);
+  const recent = (recentData ?? []) as unknown as Recent[];
+  // enrollments has no foreign key to profiles, so names cannot be joined in the query above.
+  const { data: people, error: peopleError } = recent.length
+    ? await admin.from("profiles").select("id, full_name").in("id", [...new Set(recent.map((r) => r.user_id))])
+    : { data: [], error: null };
+  if (peopleError) console.error("Enrolment names error:", peopleError);
+  const names = new Map((people ?? []).map((p) => [p.id, p.full_name]));
 
   const stats = [
     { label: "Courses", value: courses.count ?? 0, Icon: BookOpen },
@@ -57,13 +64,13 @@ export default async function AdminOverview() {
           <table className="w-full min-w-[520px] text-left">
             <thead><tr className="bg-sand"><th scope="col" className="p-4 text-sm font-semibold text-muted">Student</th><th scope="col" className="p-4 text-sm font-semibold text-muted">Course</th><th scope="col" className="p-4 text-right text-sm font-semibold text-muted">Date</th></tr></thead>
             <tbody>
-              {(recent as unknown as Recent[] | null)?.length ? (recent as unknown as Recent[]).map((r) => (
+              {recent.length ? recent.map((r) => (
                 <tr key={r.id} className="border-t border-line">
-                  <td className="p-4 font-semibold">{one(r.profiles)?.full_name || "Unknown"}</td>
+                  <td className="p-4 font-semibold">{names.get(r.user_id) || "Unknown"}</td>
                   <td className="p-4 text-muted">{one(r.courses)?.title || "Unknown"}</td>
-                  <td className="whitespace-nowrap p-4 text-right text-sm text-muted">{new Date(r.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</td>
+                  <td className="whitespace-nowrap p-4 text-right text-sm text-muted">{new Date(r.enrolled_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</td>
                 </tr>
-              )) : <tr><td colSpan={3} className="p-8 text-center text-muted">No enrolments yet.</td></tr>}
+              )) : <tr><td colSpan={3} className="p-8 text-center text-muted">{recentError ? "Could not load enrolments. Try refreshing the page." : "No enrolments yet."}</td></tr>}
             </tbody>
           </table>
         </div>
