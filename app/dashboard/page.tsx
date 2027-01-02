@@ -11,7 +11,7 @@ import { SubmitButton } from "@/components/ui/submit-button";
 import { buttonStyles } from "@/components/ui/button-styles";
 import { getBestScores } from "@/lib/study-data";
 import { books } from "@/lib/books";
-import { BookSpotlight } from "@/components/BookSpotlight";
+import { BookPromo } from "@/components/BookSpotlight";
 import { getOwnedBookSlugs } from "@/lib/orders";
 
 export const metadata: Metadata = { title: "My dashboard" };
@@ -30,7 +30,7 @@ export default async function DashboardPage() {
     getOwnedBookSlugs(supabase, user.id),
   ]);
   const ownedBooks = books.filter((b) => owned.has(b.slug));
-  const promoBook = books.find((b) => !owned.has(b.slug));
+  const promoBooks = books.filter((b) => !owned.has(b.slug));
 
   const courses: Course[] = (enrollments ?? [])
     .map((e) => (Array.isArray(e.courses) ? e.courses[0] : e.courses) as Course | null)
@@ -114,7 +114,7 @@ export default async function DashboardPage() {
       </section>
 
       <Container width="wide" className="space-y-14 py-10 md:py-14">
-        {promoBook && <BookSpotlight book={promoBook} size="compact" />}
+        {promoBooks.length > 0 && <BookPromo books={promoBooks} size="compact" />}
 
         {resume && progress[resume.id]?.nextId && (
           <section aria-labelledby="resume-title" className="flex flex-col gap-5 rounded-3xl bg-marigold-soft p-6 sm:flex-row sm:items-center sm:p-8">

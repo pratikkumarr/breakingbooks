@@ -1,9 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { BookOpenText, CheckCircle2, Download, FileDown, ListChecks, ScrollText } from "lucide-react";
+import { ArrowRight, CheckCircle2, Download } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { Badge } from "@/components/ui/Badge";
+import { BookPreviewButton } from "@/components/BookPreviewButton";
+import { bookCoverShadow, bookToneStyles } from "@/components/book-styles";
 import { RegularPrice } from "@/components/RegularPrice";
 import { buttonStyles } from "@/components/ui/button-styles";
 import { books } from "@/lib/books";
@@ -12,11 +14,9 @@ import { getOwnedBookSlugs } from "@/lib/orders";
 
 export const metadata: Metadata = {
   title: "Books",
-  description: "CBSE Class 10 IT (402) Practice Question Bank 2026-27 by Pratik Kumar: revision notes, 750+ questions and 5 sample papers. Free preview; PDF available online only.",
+  description: "CBSE Class 10 IT (402) and AI (417) Practice Question Banks 2026-27 by Pratik Kumar: revision notes, 740+ questions and 5 sample papers in each. Free previews; PDFs available online only.",
   alternates: { canonical: "/books" },
 };
-
-const featureIcons = [BookOpenText, ListChecks, ScrollText];
 
 const downloadHref = (slug: string) => `/api/books/${slug}/download`;
 const boughtOn = (iso: string | null | undefined) =>
@@ -67,82 +67,55 @@ export default async function BooksPage() {
 
       <Container width="wide" className="py-10 md:py-14">
         {myBooks.length > 0 && <h2 className="mb-8 text-3xl font-semibold">All books</h2>}
-        {books.map((book, i) => (
-          <article key={book.slug} id={book.slug} aria-labelledby={`${book.slug}-title`} className="scroll-mt-24">
-            <div className="grid gap-10 lg:grid-cols-[400px_1fr]">
-              <div>
-                <Image src={book.cover.src} alt={`Cover of ${book.title}`} width={book.cover.width} height={book.cover.height} priority={i === 0} className="mx-auto w-72 rounded-2xl shadow-[var(--shadow-lift)] lg:w-full" />
-                <a href={book.previewPdf} target="_blank" rel="noopener" className={buttonStyles({ variant: "secondary", size: "lg", fullWidth: true, className: "mt-6" })}>
-                  <FileDown aria-hidden="true" className="h-5 w-5" /> Read the free preview (PDF)<span className="sr-only"> opens in a new tab</span>
-                </a>
-                <p className="mt-2 text-center text-sm text-muted">{book.previewPages}.</p>
-              </div>
-
-              <div>
-                <div className="flex flex-wrap gap-2">
-                  <Badge tone="warm">Session {book.session}</Badge>
-                  <Badge tone="brand">Class {book.classLevel}</Badge>
-                  <Badge tone="outline">{book.subject} ({book.subjectCode})</Badge>
-                </div>
-                <p className="mt-4 inline-flex rounded-full bg-marigold-soft px-3 py-1 text-sm font-bold text-marigold-ink">{book.badge}</p>
-                <h2 id={`${book.slug}-title`} className="mt-3 text-3xl font-semibold sm:text-4xl">{book.tagline}</h2>
-                <p className="mt-1 text-xl font-semibold text-brand">{book.shortName}</p>
-                <p className="mt-2 text-muted">{book.title}</p>
-                <p className="mt-3">by <span className="font-semibold">{book.author}</span> · {book.pages} pages</p>
-                <p className="mt-5 max-w-2xl text-lg">{book.summary}</p>
-                <ul className="mt-5 grid max-w-2xl gap-2 sm:grid-cols-2">
-                  {book.hooks.map((h) => (
-                    <li key={h} className="flex gap-2 font-semibold"><CheckCircle2 aria-hidden="true" className="mt-1 h-5 w-5 shrink-0 text-brand" />{h}</li>
-                  ))}
-                </ul>
-
-                {/* Offer */}
-                <div className="mt-8 rounded-3xl bg-brand-deep p-6 text-white shadow-[var(--shadow-lift)] sm:p-8">
-                  <p className="inline-flex rounded-full bg-marigold px-3 py-1 text-sm font-bold text-ink">{book.pdfOffer.note}</p>
-                  <p className="mt-4 flex items-baseline gap-3">
-                    <span className="font-display text-5xl font-semibold text-white">₹{book.pdfOffer.price}</span>
-                    <RegularPrice book={book} className="text-2xl text-[#CFE3D3]" />
-                    <span className="text-[#CFE3D3]">for the complete PDF</span>
-                  </p>
-                  <ul className="mt-4 space-y-1.5 text-[#E4F1E6]">
-                    {["Instant PDF download after payment", "Read on phone, tablet or computer", "Matches the 2026-27 CBSE syllabus"].map((t) => (
-                      <li key={t} className="flex gap-2"><CheckCircle2 aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-marigold" />{t}</li>
+        <ul className="grid gap-6 md:grid-cols-2 lg:gap-8">
+          {books.map((book) => {
+            const isOwned = owned.has(book.slug);
+            return (
+              <li key={book.slug} id={book.slug} className={`flex scroll-mt-24 flex-col rounded-[2rem] shadow-[var(--shadow-card)] ${bookToneStyles[book.tone]}`}>
+                <Link href={`/books/${book.slug}`} tabIndex={-1} aria-hidden="true" className="block px-6 pt-8">
+                  <Image src={book.cutout.src} alt="" width={book.cutout.width} height={book.cutout.height} priority className={`mx-auto h-72 w-auto lg:h-80 ${bookCoverShadow}`} />
+                </Link>
+                <div className="flex flex-1 flex-col p-5 sm:p-7">
+                  <div className="flex flex-wrap gap-2">
+                    <Badge tone="warm">Session {book.session}</Badge>
+                    <Badge tone="outline">Class {book.classLevel}</Badge>
+                  </div>
+                  <h2 className="mt-3 text-2xl font-semibold sm:text-3xl">
+                    <Link href={`/books/${book.slug}`} className="text-ink no-underline hover:text-brand">{book.subject} ({book.subjectCode})</Link>
+                  </h2>
+                  <p className="mt-1 font-semibold text-brand">{book.shortName}</p>
+                  <p className="mt-1 text-sm text-ink/80">by {book.author} · {book.pages} pages · PDF</p>
+                  <ul className="mt-4 space-y-1.5">
+                    {book.features.map((f) => (
+                      <li key={f.title} className="flex gap-2 font-semibold"><CheckCircle2 aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-brand-deep" />{f.title}</li>
                     ))}
                   </ul>
-                  <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-                    {owned.has(book.slug) ? (
-                      <a href={downloadHref(book.slug)} className={buttonStyles({ variant: "warm", size: "lg" })}>
-                        <Download aria-hidden="true" className="h-5 w-5" /> You own this: download PDF
-                      </a>
-                    ) : (
-                      <Link href={`/books/${book.slug}/buy`} className={buttonStyles({ variant: "warm", size: "lg" })}>Buy now: get the PDF</Link>
+                  <div className="mt-auto pt-6">
+                    {!isOwned && (
+                      <p className="mb-4 flex flex-wrap items-baseline gap-x-3">
+                        <span className="font-display text-5xl font-semibold">₹{book.pdfOffer.price}</span>
+                        <RegularPrice book={book} className="text-xl text-ink/75" />
+                        <span className="text-sm font-semibold text-ink/80">{book.pdfOffer.note}</span>
+                      </p>
                     )}
+                    <div className="flex flex-col gap-3 lg:flex-row">
+                      {isOwned ? (
+                        <a href={downloadHref(book.slug)} className={buttonStyles({ size: "lg", className: "lg:flex-1" })}>
+                          <Download aria-hidden="true" className="h-5 w-5" /> Download PDF
+                        </a>
+                      ) : (
+                        <Link href={`/books/${book.slug}`} className={buttonStyles({ size: "lg", className: "lg:flex-1" })}>
+                          Buy the {book.subjectShort} book <ArrowRight aria-hidden="true" className="h-5 w-5" />
+                        </Link>
+                      )}
+                      <BookPreviewButton href={book.previewPdf} bookTitle={book.title} className={buttonStyles({ variant: "secondary", size: "lg", className: "lg:flex-1" })} />
+                    </div>
                   </div>
                 </div>
-
-                <h3 className="mt-10 text-2xl font-semibold">What&apos;s inside</h3>
-                <ul className="mt-4 grid gap-4 sm:grid-cols-3">
-                  {book.features.map((f, j) => {
-                    const Icon = featureIcons[j % featureIcons.length];
-                    return (
-                      <li key={f.title} className="rounded-3xl bg-surface p-5 shadow-[var(--shadow-card)]">
-                        <Icon aria-hidden="true" className="h-8 w-8 text-brand" />
-                        <p className="mt-3 font-semibold">{f.title}</p>
-                        <p className="mt-1 text-[0.9375rem] text-muted">{f.text}</p>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            </div>
-
-            {/* Inline preview on large screens */}
-            <section aria-label="Preview pages" className="mt-14 hidden lg:block">
-              <h3 className="text-2xl font-semibold">Flip through the preview</h3>
-              <iframe src={`${book.previewPdf}#view=FitH`} title={`Free preview of ${book.title}`} loading="lazy" className="mt-4 h-[80vh] w-full rounded-3xl border border-line bg-surface shadow-[var(--shadow-card)]" />
-            </section>
-          </article>
-        ))}
+              </li>
+            );
+          })}
+        </ul>
       </Container>
     </div>
   );

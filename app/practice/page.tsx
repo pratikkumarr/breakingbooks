@@ -8,7 +8,7 @@ import { QuizIllustration } from "@/components/Illustrations";
 import { buttonStyles } from "@/components/ui/button-styles";
 import { subjectName } from "@/lib/subjects";
 import { books } from "@/lib/books";
-import { BookSpotlight } from "@/components/BookSpotlight";
+import { BookPromo } from "@/components/BookSpotlight";
 
 export const revalidate = 300;
 
@@ -33,11 +33,9 @@ export default async function PracticePage() {
         </Container>
       </section>
       <Container width="wide" className="py-10 md:py-14">
-        {books[0] && (
-          <div className="mb-12">
-            <BookSpotlight book={books[0]} size="compact" />
-          </div>
-        )}
+        <div className="mb-12">
+          <BookPromo books={books} size="compact" />
+        </div>
         {groups.length ? (
           <div className="space-y-12">
             {groups.map((g) => (

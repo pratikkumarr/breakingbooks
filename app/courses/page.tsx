@@ -7,7 +7,7 @@ import { CourseCard } from "@/components/CourseCard";
 import { buttonStyles, fieldStyles } from "@/components/ui/button-styles";
 import { CLASS_LEVELS, subjectName } from "@/lib/subjects";
 import { books } from "@/lib/books";
-import { BookSpotlight } from "@/components/BookSpotlight";
+import { BookPromo } from "@/components/BookSpotlight";
 
 export const metadata: Metadata = {
   title: "Courses",
@@ -62,6 +62,9 @@ export default async function CoursesPage({ searchParams }: Props) {
 
   const cur = { classLevel, subject, q };
   const count = courses.length;
+  // With a subject filter, show that subject's book; otherwise show them all.
+  const subjectBooks = books.filter((b) => b.subject === subjectName(subject));
+  const promoBooks = subjectBooks.length ? subjectBooks : books;
   const filtered = Boolean((classLevel && classLevel !== "all") || (subject && subject !== "all") || q);
 
   return (
@@ -103,11 +106,9 @@ export default async function CoursesPage({ searchParams }: Props) {
           )}
         </div>
 
-        {books[0] && (
-          <div className="mt-8">
-            <BookSpotlight book={books[0]} size="compact" />
-          </div>
-        )}
+        <div className="mt-8">
+          <BookPromo books={promoBooks} size="compact" />
+        </div>
 
         <p role="status" className="mt-8 text-[0.9375rem] text-muted">
           {count === 1 ? "1 course" : `${count} courses`}

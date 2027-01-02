@@ -9,6 +9,10 @@
   --cream: #FBF6EC;        /* page background */
   --surface: #FFFFFF;      /* cards */
   --mint: #E4F1E6;         /* soft green panels */
+  --mint-soft: #EFF8F1;    /* green book cards (AI), light to deep */
+  --mint-strong: #D0EAD6;
+  --lavender: #F3EEFD;     /* purple book cards (IT), light to deep */
+  --lavender-strong: #DFD5F8;
   --sand: #F4ECDD;         /* placeholders, table heads */
   --ink: #1D2B21;          /* text (13.7:1) */
   --muted: #5A6357;        /* secondary text (5.8:1) */
@@ -30,6 +34,10 @@
   --color-cream: var(--cream);
   --color-surface: var(--surface);
   --color-mint: var(--mint);
+  --color-mint-soft: var(--mint-soft);
+  --color-mint-strong: var(--mint-strong);
+  --color-lavender: var(--lavender);
+  --color-lavender-strong: var(--lavender-strong);
   --color-sand: var(--sand);
   --color-ink: var(--ink);
   --color-muted: var(--muted);

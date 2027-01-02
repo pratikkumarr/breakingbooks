@@ -8,7 +8,7 @@ import { buttonStyles } from "@/components/ui/button-styles";
 import { CourseCard } from "@/components/CourseCard";
 import { ContinueCard } from "@/components/home/ContinueCard";
 import { HeroIllustration } from "@/components/Illustrations";
-import { BookRibbon, BookSpotlight } from "@/components/BookSpotlight";
+import { BookPromo, BookRibbon } from "@/components/BookSpotlight";
 import { CLASS_LEVELS } from "@/lib/subjects";
 import { books } from "@/lib/books";
 import { CONTENT_TAG, CONTENT_TTL } from "@/lib/content-tag";
@@ -58,11 +58,9 @@ export default async function Home() {
     .order("created_at", { ascending: false })
     .limit(3);
 
-  const book = books[0];
-
   return (
     <div className="w-full overflow-x-clip">
-      {book && <BookRibbon book={book} />}
+      <BookRibbon books={books} />
 
       {/* Hero */}
       <section aria-labelledby="hero-title" className="relative">
@@ -96,12 +94,10 @@ export default async function Home() {
             <HeroIllustration className="w-full" />
           </div>
         </Container>
-        {/* Book spotlight sits above the continue card */}
-        {book && (
-          <Container width="wide" className="pb-6">
-            <BookSpotlight book={book} />
-          </Container>
-        )}
+        {/* Book banner sits above the continue card */}
+        <Container width="wide" className="pb-6">
+          <BookPromo books={books} />
+        </Container>
         <Container width="wide" className="pb-6">
           <ContinueCard />
         </Container>

@@ -53,7 +53,7 @@ export function BuyButton({ slug, label }: { slug: string; label: string }) {
     const [loaded, start] = await Promise.all([loadCheckout(), startCheckout(slug)]);
 
     if (!start.ok) {
-      if (start.error === "login") return router.push(`/login?next=${encodeURIComponent(`/books/${slug}/buy`)}`);
+      if (start.error === "login") return router.push(`/login?next=${encodeURIComponent(`/books/${slug}`)}`);
       if (start.error === "owned") return router.refresh();
       if (start.error === "sold-out") return fail("The launch offer has ended. Refresh the page to see the current price.");
       return fail("We couldn't start the payment. Please try again in a minute.");

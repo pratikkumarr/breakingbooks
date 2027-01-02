@@ -20,7 +20,7 @@ export default function RefundsPage() {
       </section>
       <section>
         <h2>Delivery</h2>
-        <p>Our books are sold as digital PDFs only. Nothing is shipped. After a successful payment, the PDF is available to download straight away on the checkout page and at any time from <Link href="/books#my-books">My Books</Link> on the Books page when you&apos;re logged in.</p>
+        <p>Our books are sold as digital PDFs only. Nothing is shipped. After a successful payment, the PDF is available to download straight away on the book&apos;s page and at any time from <Link href="/books#my-books">My Books</Link> on the Books page when you&apos;re logged in.</p>
         <p>If your payment went through but the book is not in My Books within 24 hours, email <a href={`mailto:${supportEmail}`}>{supportEmail}</a> with your payment ID and we will give you access.</p>
       </section>
       <section>

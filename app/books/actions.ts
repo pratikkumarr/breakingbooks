@@ -69,7 +69,7 @@ export async function startCheckout(slug: string): Promise<CheckoutStart> {
       amount,
       currency: order.currency,
       merchantName: `Breaking Books (${legalName})`,
-      description: `${book.shortName}: PDF`,
+      description: `${book.subjectShort} ${book.subjectCode} ${book.shortName}: PDF`,
       prefill: { email: user.email ?? "", name: profile?.full_name ?? "" },
     };
   } catch (err) {
@@ -106,7 +106,7 @@ export async function confirmPayment(input: { orderId: string; paymentId: string
     if (!result.ok) return { ok: false, error: "failed" };
     revalidatePath("/dashboard");
     revalidatePath("/books");
-    revalidatePath(`/books/${row.book_slug}/buy`);
+    revalidatePath(`/books/${row.book_slug}`);
     return { ok: true, status: "paid" };
   } catch (err) {
     console.error("confirmPayment failed", err);

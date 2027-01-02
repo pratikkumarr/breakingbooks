@@ -10,7 +10,7 @@ const getOrigin = () => {
   return url.trim().replace(/\/+$/, '');
 };
 
-/** Only same-site paths like "/books/x/buy" are allowed as a return address after login. */
+/** Only same-site paths like "/books/x" are allowed as a return address after login. */
 function safeNext(value: FormDataEntryValue | null) {
   const next = typeof value === "string" ? value : "";
   return next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : null;

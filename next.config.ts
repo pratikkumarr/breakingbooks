@@ -6,6 +6,10 @@ const nextConfig: NextConfig = {
   eslint: {
     ignoreDuringBuilds: true,
   },
+  async redirects() {
+    // Checkout used to be a separate page; it is now part of the book's own page.
+    return [{ source: "/books/:slug/buy", destination: "/books/:slug", permanent: true }];
+  },
   async headers() {
     return [
       {

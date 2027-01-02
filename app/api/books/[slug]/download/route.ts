@@ -19,7 +19,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) {
-    return NextResponse.redirect(`${origin}/login?next=${encodeURIComponent(`/books/${slug}/buy`)}`, 303);
+    return NextResponse.redirect(`${origin}/login?next=${encodeURIComponent(`/books/${slug}`)}`, 303);
   }
 
   // Read with the user's own client: RLS only returns their orders.
@@ -32,7 +32,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
     .order("paid_at", { ascending: true })
     .limit(1)
     .maybeSingle();
-  if (!order) return NextResponse.redirect(`${origin}/books/${slug}/buy`, 303);
+  if (!order) return NextResponse.redirect(`${origin}/books/${slug}`, 303);
 
   const db = serviceClient();
   if (!db) return new NextResponse("Downloads are not available right now.", { status: 503 });
